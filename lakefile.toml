@@ -1,0 +1,10 @@
+name = "mcu_lean"
+version = "0.1.0"
+defaultTargets = ["Mcu"]
+
+[[lean_lib]]
+name = "Mcu"
+
+[[lean_exe]]
+name = "mcu_lean"
+root = "Main"

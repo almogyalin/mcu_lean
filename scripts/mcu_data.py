@@ -56,6 +56,7 @@ EVENTS = {
     "ageOfUltron": (month(2015, 4), "earth616", "Avengers: Age of Ultron", "Official Timeline (2023): Spring 2015"),
     "antMan": (month(2015, 7), "earth616", "Ant-Man", "Official Timeline (2023): Summer 2015"),
     "daredevilS2": (month(2015, 11), "earth616", "Daredevil S2", "Disney+ timeline (2024)"),
+    "daredevilS3": (month(2018, 10), "earth616", "Daredevil S3", "Disney+ timeline (2024); ScreenRant"),
     "lukeCageS1": (month(2016, 1), "earth616", "Luke Cage S1", "Disney+ timeline (2024)"),
     "ironFistS1": (month(2016, 3), "earth616", "Iron Fist S1", "Disney+ timeline (2024)"),
     "defenders": (month(2016, 5), "earth616", "The Defenders", "Disney+ timeline (2024)"),
@@ -96,6 +97,7 @@ EVENTS = {
     "bornAgainS1Prologue": (month(2025, 12), "earth616", "Daredevil: Born Again S1 ep. 1 prologue", "Wikipedia: late 2025"),
     "bornAgainS1": (month(2027, 1), "earth616", "Daredevil: Born Again S1 eps. 2-9", "Wikipedia: late 2026 - early 2027"),
     "braveNewWorld": (month(2027, 2), "earth616", "Captain America: Brave New World", "Wikipedia: begins Nov 2026, mainly early 2027"),
+    "sternsCapture": (month(2010, 4), "earth616", "Samuel Sterns taken into custody after the Harlem Abomination battle", "The Incredible Hulk; CBR"),
     "bornAgainS2": (month(2027, 7), "earth616", "Daredevil: Born Again S2", "Wikipedia: 6 months after S1"),
     "punisherOneLastKill": (month(2027, 7), "earth616", "The Punisher: One Last Kill", "Wikipedia: concurrent with Born Again S2"),
     "thunderbolts": (month(2027, 8), "earth616", "Thunderbolts*", "Wikipedia: later in 2027"),
@@ -283,6 +285,15 @@ FACTS = [
 
     # --- Monica Rambeau (age consistency check) ---
     F("M_monicaAge11", "Age", ["monica", "captainMarvel", 11, 0], "Monica Rambeau is 11 in Captain Marvel (1995)", "Captain Marvel credits", "K24", "dialogue"),
+
+    # --- Minor-character biographical details across shows ---
+    F("K25_sterns16yr", "Offset", ["braveNewWorld", "sternsCapture", 192], "Samuel Sterns: Ross kept him locked up for 16 years", "Captain America: Brave New World; SlashFilm 1790956; CBR", "K25", "dialogue"),
+    F("K25_captureAtHulk", "Offset", ["sternsCapture", "incredibleHulk", 0], "Sterns is captured immediately after the Abomination's Harlem rampage", "The Incredible Hulk; CBR", "K25"),
+    F("K25_furyBigWeek2012", "Year", ["sternsCapture", 2012], "Fury's Big Week: Sterns in S.H.I.E.L.D. custody in 2012", "Fury's Big Week; CBR", "K25"),
+    F("K25_rossElectionNov2026", "Range", ["braveNewWorld", month(2026, 11), month(2026, 11)], "Ross's presidential election / inauguration in November 2026", "MovieWeb; ScreenRant", "K25"),
+    F("K26_daredevilS3_2018", "Year", ["daredevilS3", 2018], "Daredevil S3 takes place in 2018", "Disney+ timeline; ScreenRant", "K26"),
+    F("K26_bornAgainPrologue7yr", "Offset", ["bornAgainS1Prologue", "daredevilS3", 84], "Born Again prologue is seven years after Daredevil S3", "MovieWeb; ScreenRant", "K26"),
+    F("K26_bornAgainPrologue1yr", "Offset", ["bornAgainS1", "bornAgainS1Prologue", 12], "Born Again main story begins one year after its prologue", "MovieWeb; ScreenRant", "K26"),
 ]
 
 

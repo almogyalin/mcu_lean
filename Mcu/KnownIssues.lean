@@ -42,8 +42,10 @@ def derivedIssues : List (String × String × String) := [
 ]
 
 def coreReport : List (List String × List String) := [
+  (["K25_sterns16yr", "K25_furyBigWeek2012", "K25_rossElectionNov2026"], ["K25"]),
   (["R_thor1500", "R_thor595", "R_thor1500eq"], ["K11"]),
   (["R_wanda1989", "R_wanda1988"], ["K12"]),
+  (["R_hulkOrders2007", "K25_captureAtHulk", "K25_furyBigWeek2012"], ["K04", "K25"]),
   (["R_hulkEmail2008", "R_hulkOrders2007"], ["K04"]),
   (["R_decathlonSept", "R_decathlonOct"], ["K07"]),
   (["R_anton1963", "R_anton1966"], ["K03"]),
@@ -52,6 +54,7 @@ def coreReport : List (List String × List String) := [
   (["C_ironMan3_6mo", "C_ironMan3_13yr", "C_civilWar8IronMan", "C_infinityWar6NY", "C_infinityWar2CW", "R_starkDeath", "R_tony21AtDeath", "R_tony21Takeover"], ["K02", "K14", "K15"]),
   (["C_homecoming8", "C_ironMan3_6mo", "C_ironMan3_13yr", "P_peterBirth", "P_age15HC"], ["K06", "K14"]),
   (["C_homecoming8", "C_ironMan3_6mo", "C_ironMan3_13yr", "R_aaronDOB", "R_aaronAge33"], ["K06", "K09", "K14"]),
+  (["A_braveNewWorld", "R_hulkEmail2008", "K25_sterns16yr", "K25_captureAtHulk"], ["K04", "K25"]),
   (["A_braveNewWorld", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr", "P_peterBirth", "P_age16FFH"], ["D01"]),
   (["A_noWayHome", "P_peterBirth", "P_age17NWH"], ["D01"]),
   (["A_farFromHome", "A_braveNewWorld", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr"], ["D03"]),
@@ -94,12 +97,13 @@ def coreReport : List (List String × List String) := [
   (["C_homecoming8", "C_civilWar8IronMan", "C_infinityWar6NY", "C_infinityWar2CW", "R_starkDeath", "R_tony21AtDeath", "R_tony21Takeover", "P_peterBirth", "P_age15HC"], ["K02", "K06", "K15"]),
   (["C_homecoming8", "C_civilWar8IronMan", "C_infinityWar6NY", "C_infinityWar2CW", "R_starkDeath", "R_tony21AtDeath", "R_tony21Takeover", "R_aaronDOB", "R_aaronAge33"], ["K02", "K06", "K09", "K15"]),
   (["C_civilWar8IronMan", "R_starkDeath", "R_tony21AtDeath", "R_tony21Takeover", "R_aaronDOB", "R_aaronAge33", "P_age14CW", "P_age15HC"], ["K02", "K09", "K15"]),
+  (["C_civilWar8IronMan", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr", "R_starkDeath", "R_tony21AtDeath", "R_tony21Takeover", "R_hulkEmail2008", "P_age14CW", "P_age16FFH", "K25_sterns16yr", "K25_captureAtHulk"], ["D01", "K02", "K04", "K15", "K25"]),
+  (["C_homecoming8", "C_infinityWar6NY", "C_infinityWar2CW", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr", "R_hulkEmail2008", "R_aaronDOB", "R_aaronAge33", "P_age14CW", "P_age16FFH", "K25_sterns16yr", "K25_captureAtHulk"], ["D01", "K04", "K06", "K09", "K25"]),
+  (["C_civilWar8IronMan", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr", "R_tonyBirth", "R_tony21Takeover", "R_hulkEmail2008", "P_age14CW", "P_age16FFH", "K25_sterns16yr", "K25_captureAtHulk"], ["D01", "K02", "K04", "K15", "K25"]),
   (["C_homecoming8", "C_infinityWar6NY", "C_infinityWar2CW", "P_age14CW", "P_age15HC"], ["K06"]),
-  (["A_braveNewWorld", "C_ironMan3_6mo", "C_ironMan3_13yr", "C_infinityWar6NY", "C_infinityWar2CW", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr", "P_age14CW", "P_age16FFH"], ["D01", "K14"]),
-  (["A_farFromHome", "C_ironMan3_6mo", "C_ironMan3_13yr", "C_infinityWar6NY", "C_infinityWar2CW", "P_age14CW", "P_age16FFH"], ["D01", "K14"]),
-  (["A_fatws", "C_ironMan3_6mo", "C_ironMan3_13yr", "C_infinityWar6NY", "C_infinityWar2CW", "C_fatws6mo", "C_farFromHome8mo", "P_age14CW", "P_age16FFH"], ["D01", "K14"]),
   (["C_civilWar8IronMan", "R_tonyBirth", "R_tony21Takeover", "R_aaronDOB", "R_aaronAge33", "P_age14CW", "P_age15HC"], ["K02", "K09", "K15"]),
   (["C_civilWar8IronMan", "R_tonyBirth", "R_tony21Takeover", "P_peterBirth", "P_age14CW"], ["K02", "K15"]),
+  (["R_hulkEmail2008", "K25_captureAtHulk", "K25_furyBigWeek2012"], ["K04", "K25"]),
 ]
 
 end Mcu

@@ -47,6 +47,7 @@ inductive Event where
   | ageOfUltron
   | antMan
   | daredevilS2
+  | daredevilS3
   | lukeCageS1
   | ironFistS1
   | defenders
@@ -87,6 +88,7 @@ inductive Event where
   | bornAgainS1Prologue
   | bornAgainS1
   | braveNewWorld
+  | sternsCapture
   | bornAgainS2
   | punisherOneLastKill
   | thunderbolts
@@ -132,6 +134,7 @@ def Event.universe : Event → Universe
   | .ageOfUltron => .earth616
   | .antMan => .earth616
   | .daredevilS2 => .earth616
+  | .daredevilS3 => .earth616
   | .lukeCageS1 => .earth616
   | .ironFistS1 => .earth616
   | .defenders => .earth616
@@ -172,6 +175,7 @@ def Event.universe : Event → Universe
   | .bornAgainS1Prologue => .earth616
   | .bornAgainS1 => .earth616
   | .braveNewWorld => .earth616
+  | .sternsCapture => .earth616
   | .bornAgainS2 => .earth616
   | .punisherOneLastKill => .earth616
   | .thunderbolts => .earth616
@@ -216,6 +220,7 @@ def canonicalMonth : Event → Month
   | .ageOfUltron => 24184
   | .antMan => 24187
   | .daredevilS2 => 24191
+  | .daredevilS3 => 24226
   | .lukeCageS1 => 24193
   | .ironFistS1 => 24195
   | .defenders => 24197
@@ -256,6 +261,7 @@ def canonicalMonth : Event → Month
   | .bornAgainS1Prologue => 24312
   | .bornAgainS1 => 24325
   | .braveNewWorld => 24326
+  | .sternsCapture => 24124
   | .bornAgainS2 => 24331
   | .punisherOneLastKill => 24331
   | .thunderbolts => 24332
@@ -319,6 +325,7 @@ structure Model where
   t_ageOfUltron : Int
   t_antMan : Int
   t_daredevilS2 : Int
+  t_daredevilS3 : Int
   t_lukeCageS1 : Int
   t_ironFistS1 : Int
   t_defenders : Int
@@ -359,6 +366,7 @@ structure Model where
   t_bornAgainS1Prologue : Int
   t_bornAgainS1 : Int
   t_braveNewWorld : Int
+  t_sternsCapture : Int
   t_bornAgainS2 : Int
   t_punisherOneLastKill : Int
   t_thunderbolts : Int
@@ -418,6 +426,7 @@ def Model.time (m : Model) : Event → Int
   | .ageOfUltron => m.t_ageOfUltron
   | .antMan => m.t_antMan
   | .daredevilS2 => m.t_daredevilS2
+  | .daredevilS3 => m.t_daredevilS3
   | .lukeCageS1 => m.t_lukeCageS1
   | .ironFistS1 => m.t_ironFistS1
   | .defenders => m.t_defenders
@@ -458,6 +467,7 @@ def Model.time (m : Model) : Event → Int
   | .bornAgainS1Prologue => m.t_bornAgainS1Prologue
   | .bornAgainS1 => m.t_bornAgainS1
   | .braveNewWorld => m.t_braveNewWorld
+  | .sternsCapture => m.t_sternsCapture
   | .bornAgainS2 => m.t_bornAgainS2
   | .punisherOneLastKill => m.t_punisherOneLastKill
   | .thunderbolts => m.t_thunderbolts

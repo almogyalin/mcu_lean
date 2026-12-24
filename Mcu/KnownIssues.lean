@@ -27,6 +27,10 @@ def knownIssues : List (String × String) := [
   ("K22", "The Blip terminology anachronism in The Marvels (press/fan)"),
   ("K23", "Quantum Realm empty hellscape vs populated civilizations in Quantumania (press/fan)"),
   ("K24", "Canonical timeline placements (Official Timeline 2023 / Disney+ / Wikipedia)"),
+  ("K25", "Brave New World: Samuel Sterns imprisoned '16 years' vs Incredible Hulk 2007/2008/2010 and Fury's Big Week 2012"),
+  ("K26", "Daredevil: Born Again: prologue 7 years after Daredevil S3 (2018) -> late 2025; main story 2026-2027"),
+  ("K27", "She-Hulk meta season finale crossed out in red ink / erased from Marvel's Official Timeline"),
+  ("K28", "Thor's inconsistent age revisited in Infinity War / Official Timeline TVA deflection"),
 ]
 
 def derivedIssues : List (String × String × String) := [

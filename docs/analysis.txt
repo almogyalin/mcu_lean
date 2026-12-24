@@ -46,6 +46,10 @@ K21: Kingpin white suit in Echo 2008 flashback vs Daredevil 2017 arc (press/fan)
 K22: The Blip terminology anachronism in The Marvels (press/fan)
 K23: Quantum Realm empty hellscape vs populated civilizations in Quantumania (press/fan)
 K24: Canonical timeline placements (Official Timeline 2023 / Disney+ / Wikipedia)
+K25: Brave New World: Samuel Sterns imprisoned '16 years' vs Incredible Hulk 2007/2008/2010 and Fury's Big Week 2012
+K26: Daredevil: Born Again: prologue 7 years after Daredevil S3 (2018) -> late 2025; main story 2026-2027
+K27: She-Hulk meta season finale crossed out in red ink / erased from Marvel's Official Timeline
+K28: Thor's inconsistent age revisited in Infinity War / Official Timeline TVA deflection
 
 MINIMAL CONTRADICTION CORES
 ------------------------------------------------------------------------
@@ -460,10 +464,22 @@ Core 058  tags=['K02', 'K15']
 
 KNOWN-ISSUE SURVEY (ADDITIONAL SOURCES / THEMES)
 ------------------------------------------------------------------------
-Marvel Studios' official timeline 'Redline Alerts' (SlashFilm list, incl. Bucky 1944/1945,
-Tony age 21, Vanko 1963/1966, Incredible Hulk 2007/2008/2010, Thor's age/decades,
-Homecoming 8 years, Decathlon Sept/Oct, Mark XLII, Aaron Davis age 33, Wanda 1988/1989):
+Marvel Studios' official timeline 'Redline Alerts' (SlashFilm list by Jeremy Mathai, 2023-11-08,
+of the 13 Miss Minutes alerts by Anthony Breznican, Amy Ratcliffe, Rebecca Theodore-Vachon;
+exactly K01-K13 above, incl. Bucky 1944/1945, Tony age 21, Vanko 1963/1966,
+Incredible Hulk 2007/2008/2010, Thor's age/decades, Homecoming 8 years, Decathlon Sept/Oct,
+Mark XLII, Aaron Davis age 33, Wanda 1988/1989, Mysterio Earth-616):
 https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/
+Brave New World / Sterns '16 years' (K25):
+https://tvtropes.org/pmwiki/pmwiki.php/Headscratchers/CaptainAmericaBraveNewWorld
+https://www.cbr.com/mcu-the-leader-between-the-incredible-hulk-captain-america-brave-new-world-explained/
+https://www.slashfilm.com/1790956/captain-america-brave-new-world-villain-plan-explained/
+Daredevil: Born Again timeline (K26):
+https://movieweb.com/daredevil-born-again-mcu-timeline-explained/
+https://screenrant.com/daredevil-born-again-mcu-timeline-explained/
+She-Hulk finale / Thor age follow-ups (K27, K28):
+https://www.slashfilm.com/1441750/how-does-marvel-classify-she-hulk-meta-season-finale/
+https://www.slashfilm.com/1687551/thor-marvel-avengers-infinity-war-mistake-age/
 Endgame branching-rule violations (Old Man Cap in the present, time-travel rules):
 https://screenrant.com/avengers-endgame-mcu-time-travel-rules-broken/
 Secret Invasion 30-year clock (1995 -> 2025 vs 2026 placement):

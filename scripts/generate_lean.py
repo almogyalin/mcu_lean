@@ -58,14 +58,18 @@ def list_term(facts) -> str:
 
 def model_term(model) -> str:
     shift = -model.get(("origin",), 0)
+
+    def val(v, default):
+        return model.get(v, 0) + shift if v in model else default
+
     parts = []
-    for e in m.EVENTS:
-        parts.append(f"t_{e} := {model.get(('event', e), 0) + shift}")
-    for p in m.PERSONS:
-        parts.append(f"b_{p} := {model.get(('birth', p), 0) + shift}")
+    for e, (cm, _, _, _) in m.EVENTS.items():
+        parts.append(f"t_{e} := {val(('event', e), cm)}")
+    for p, (cb, _, _) in m.PERSONS.items():
+        parts.append(f"b_{p} := {val(('birth', p), cb)}")
     for c in m.CLAIM_VARS:
-        parts.append(f"c_{c} := {model.get(('claim', c), 0) + shift}")
-    parts.append(f"blip := {model.get(('blip',), 0) + shift}")
+        parts.append(f"c_{c} := {val(('claim', c), 0)}")
+    parts.append(f"blip := {val(('blip',), 60)}")
     return "{ " + ", ".join(parts) + " }"
 
 
@@ -88,6 +92,12 @@ def emit_events():
         "inductive Event where",
         *[f"  | {e}" for e in m.EVENTS],
         "deriving DecidableEq, Repr",
+        "",
+        "def Event.universe : Event → Universe",
+        *[f"  | .{e} => .{u}" for e, (_, u, _, _) in m.EVENTS.items()],
+        "",
+        "def canonicalMonth : Event → Month",
+        *[f"  | .{e} => {cm}" for e, (cm, _, _, _) in m.EVENTS.items()],
         "",
         "inductive Person where",
         *[f"  | {p}" for p in m.PERSONS],
@@ -246,14 +256,112 @@ def core_tags(core):
     tags = {f["known"] for f in core if f["known"] and f["known"] != "K24"}
     ids = {f["id"] for f in core}
     if {"A_captainMarvel", "A_secretInvasion_2026", "C_secretInvasion30yr"} <= ids:
-        tags.add("N02")
+        tags.add("D02")
     if {"A_farFromHome", "A_braveNewWorld", "C_fatws6mo", "C_farFromHome8mo", "C_braveNewWorld2yr"} <= ids:
-        tags.add("N03")
+        tags.add("D03")
     if {"A_fatws", "A_braveNewWorld", "C_braveNewWorld2yr"} <= ids:
-        tags.add("N05")
+        tags.add("D05")
     if "C_ironMan2_6mo" in ids and any(i.startswith("A_ironMan") for i in ids):
-        tags.add("N04")
+        tags.add("D04")
     return sorted(tags)
+
+
+def emit_invariants(repair_facts, dropped):
+    lines = [
+        "import Mcu.Canon",
+        "import Mcu.Consistency",
+        "import Mcu.KnownIssues",
+        "",
+        "namespace Mcu",
+        "",
+        "def Entails (fs : List Fact) (P : Model → Prop) : Prop :=",
+        "  ∀ m : Model, m.blip = 60 → (∀ f ∈ fs, f.holds m) → P m",
+        "",
+        "def earth616OnlyFact : Fact → Bool",
+        "  | .At e _ | .Year e _ | .Range e _ _ => decide (Event.universe e = .earth616)",
+        "  | .OffsetConst a _ _ => decide (Event.universe a = .earth616)",
+        "  | .Offset a b _ | .Before a b => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
+        "  | .Age _ e _ _ => decide (Event.universe e = .earth616)",
+        "  | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _ => true",
+        "",
+        "def repairInvariant (P : Model → Prop) : Prop := Entails repairedFacts P",
+        "",
+        "theorem blip_is_five_years : repairInvariant (fun m => m.time .unSnap - m.time .snap = 60) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem peter_birth_month : repairInvariant (fun m => m.birth .peter = month 2001 8) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.birth, month, repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem peter_biological_age_noWayHome_is_18 :",
+        "    repairInvariant (fun m => 12 * 18 ≤ m.time .noWayHome - m.birth .peter - m.blip ∧",
+        "                              m.time .noWayHome - m.birth .peter - m.blip ≤ 12 * 18 + 11) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem repaired_entails_not_age16_ffh :",
+        "    repairInvariant (fun m => ¬ (Fact.Age .peter .farFromHome 16 true).holds m) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem repaired_entails_not_age17_nwh :",
+        "    repairInvariant (fun m => ¬ (Fact.Age .peter .noWayHome 17 true).holds m) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem repaired_entails_ironMan2_at_least_13_months_after_ironMan :",
+        "    repairInvariant (fun m => 13 ≤ m.time .ironMan2 - m.time .ironMan) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem post_secretInvasion_2025 :",
+        "    Entails [.Year .captainMarvel 1995, .Offset .secretInvasion .captainMarvel 360]",
+        "      (fun m => m.time .secretInvasion ≤ month 2025 12 ∧",
+        "                ¬ (Fact.Year .secretInvasion 2026).holds m) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, month, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem post_braveNewWorld_before_august_2026 :",
+        "    Entails [.Range .fatws (month 2024 4) (month 2024 7), .Offset .braveNewWorld .fatws 24]",
+        "      (fun m => m.time .braveNewWorld ≤ month 2026 7 ∧",
+        "                ¬ (Fact.Range .braveNewWorld (month 2026 11) (month 2027 4)).holds m) := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, month, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "theorem repairedFacts_are_earth616_only :",
+        "    repairedFacts.all earth616OnlyFact = true := by",
+        "  decide",
+        "",
+        "def coreReportLengths : List Nat := coreReport.map (fun c => c.1.length)",
+        "",
+        "theorem every_minimal_core_has_at_least_two_facts :",
+        "    coreReportLengths.all (fun n => decide (2 ≤ n)) = true := by",
+        "  decide",
+        "",
+    ]
+    for fid in dropped:
+        f = next(f for f in m.FACTS if f["id"] == fid)
+        lines += [
+            f"-- Maximality: adding {fid} to repairedFacts is inconsistent",
+            f"theorem repair_maximal_{fid} : ¬ Consistent (repairedFacts ++ [{fact_term(f)}]) := by",
+            "  rintro ⟨m, hblip, h⟩",
+            "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
+            "  simp at hblip",
+            "  simp [Fact.holds, Model.time, Model.birth, Model.claim, repairedFacts, List.mem_cons] at h",
+            "  omega",
+            "",
+        ]
+    lines += ["end Mcu", ""]
+    (LEAN / "Invariants.lean").write_text("\n".join(lines), encoding="utf-8")
 
 
 def emit_issues(cores):
@@ -266,8 +374,8 @@ def emit_issues(cores):
         *[f"  ({q(k)}, {q(v)})," for k, v in m.KNOWN_ISSUES.items()],
         "]",
         "",
-        "def novelIssues : List (String × String) := [",
-        *[f"  ({q(k)}, {q(v)})," for k, v in m.NOVEL_ISSUES.items()],
+        "def derivedIssues : List (String × String × String) := [",
+        *[f"  ({q(k)}, {q(v[0])}, {q(v[1])})," for k, v in m.DERIVED_ISSUES.items()],
         "]",
         "",
         "def coreReport : List (List String × List String) := [",
@@ -290,11 +398,12 @@ def emit_analysis(cores, dropped):
         "Every core below is proven unsatisfiable by omega in Mcu/Contradictions.lean,",
         "and every proper subset has an explicit integer model witness proving minimality.",
         "",
-        "NOVEL FINDINGS",
+        "KNOWN (FORMALLY DERIVED) FINDINGS — NOT NOVEL",
         "-" * 72,
     ]
-    for k, v in m.NOVEL_ISSUES.items():
-        lines.append(f"{k}: {v}")
+    for k, v in m.DERIVED_ISSUES.items():
+        lines.append(f"{k}: {v[0]}")
+        lines.append(f"   References: {v[1]}")
     lines += ["", "KNOWN ISSUES CATALOGUE", "-" * 72]
     for k, v in m.KNOWN_ISSUES.items():
         lines.append(f"{k}: {v}")
@@ -304,7 +413,48 @@ def emit_analysis(cores, dropped):
         for f in core:
             lines.append(f"  - {f['id']}: {f['claim']} [{f['source']}]")
         lines.append("")
-    lines += ["SOURCES", "-" * 72]
+    lines += [
+        "KNOWN-ISSUE SURVEY (ADDITIONAL SOURCES / THEMES)",
+        "-" * 72,
+        "Marvel Studios' official timeline 'Redline Alerts' (SlashFilm list, incl. Bucky 1944/1945,",
+        "Tony age 21, Vanko 1963/1966, Incredible Hulk 2007/2008/2010, Thor's age/decades,",
+        "Homecoming 8 years, Decathlon Sept/Oct, Mark XLII, Aaron Davis age 33, Wanda 1988/1989):",
+        "https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/",
+        "Endgame branching-rule violations (Old Man Cap in the present, time-travel rules):",
+        "https://screenrant.com/avengers-endgame-mcu-time-travel-rules-broken/",
+        "Secret Invasion 30-year clock (1995 -> 2025 vs 2026 placement):",
+        "https://www.radiotimes.com/tv/sci-fi/secret-invasion-captain-marvel-connection/",
+        "https://time.com/6289141/secret-invasion-captain-marvel-refresher/",
+        "Peter Parker age / Far From Home timeline problem:",
+        "https://screenrant.com/spiderman-far-home-plot-hole-marvel-timeline-problem/",
+        "https://comicbook.com/marvel/news/spider-man-far-from-home-ruins-mcu-timeline-again/",
+        "https://www.bustle.com/p/how-old-is-peter-parker-in-spider-man-far-from-home-the-snap-complicates-his-high-school-class-in-a-big-way-17227122",
+        "Brave New World timeline / Iron Man 2 retcon:",
+        "https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/",
+        "https://screenrant.com/iron-man-2-mcu-retcon-captain-america-brave-new-world-factoid/",
+        "",
+        "INVARIANTS AND POSTCONDITIONS (Mcu/Invariants.lean)",
+        "-" * 72,
+        "Implemented:",
+        "  - repairInvariant / Entails framework over Consistent-style models",
+        "  - blip_is_five_years, peter_birth_month",
+        "  - peter_biological_age_noWayHome_is_18",
+        "  - repaired_entails_not_age16_ffh, repaired_entails_not_age17_nwh",
+        "  - repaired_entails_ironMan2_at_least_13_months_after_ironMan",
+        "  - post_secretInvasion_2025, post_braveNewWorld_before_august_2026",
+        "  - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts",
+        "  - repair_maximal_<id> for every dropped fact (19 maximality theorems)",
+        "Proposed next checks:",
+        "  - Link snap to infinityWar and unSnap to the Blip-end scene; check 5-year Blip",
+        "    against the canonical Fall-2023 Endgame placement.",
+        "  - Entailed upper/lower bounds on every event month from repairedFacts.",
+        "  - Conditional postconditions for K02/K03/K04/K09/K12/K15 core subsets.",
+        "  - Formalise K21 (kingpinSuit) and K22 (blipTerm) claim-variable constraints.",
+        "  - Maximal-repair uniqueness / minimum-drop characterization via hitting sets.",
+        "",
+        "SOURCES",
+        "-" * 72,
+    ]
     lines += [
         "https://www.marvel.com/articles/movies/mcu-timeline-order-disney-plus",
         "https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe_timeline",
@@ -335,14 +485,15 @@ def main():
         encoding="utf-8",
     )
     (ROOT / "Mcu.lean").write_text(
-        "import Mcu.Events\nimport Mcu.Canon\nimport Mcu.Contradictions\nimport Mcu.Consistency\nimport Mcu.KnownIssues\n",
+        "import Mcu.Events\nimport Mcu.Canon\nimport Mcu.Contradictions\nimport Mcu.Consistency\nimport Mcu.KnownIssues\nimport Mcu.Invariants\n",
         encoding="utf-8",
     )
     (ROOT / "Main.lean").write_text(
         'import Mcu\n\ndef main : IO Unit := do\n'
-        '  IO.println s!"MCU formalisation: {Mcu.facts.length} facts, {Mcu.knownIssues.length} known issues, {Mcu.novelIssues.length} novel findings, {Mcu.coreReport.length} minimal contradiction cores"\n'
-        '  for (tag, claim) in Mcu.novelIssues do\n'
-        '    IO.println s!"{tag}: {claim}"\n',
+        '  IO.println s!"MCU formalisation: {Mcu.facts.length} facts, {Mcu.knownIssues.length} known issues, {Mcu.derivedIssues.length} known formally derived findings, {Mcu.coreReport.length} minimal contradiction cores"\n'
+        '  for (tag, claim, refs) in Mcu.derivedIssues do\n'
+        '    IO.println s!"{tag}: {claim}"\n'
+        '    IO.println s!"   References: {refs}"\n',
         encoding="utf-8",
     )
 
@@ -354,6 +505,7 @@ def main():
     emit_contradictions(cores)
     emit_consistency(repair_facts, repair_model)
     emit_issues(cores)
+    emit_invariants(repair_facts, dropped)
     emit_analysis(cores, dropped)
     print(f"Generated Lean project: {len(cores)} cores, {len(repair_facts)} repaired facts")
     print("Dropped from repaired model:", ", ".join(dropped))

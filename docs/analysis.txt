@@ -7,13 +7,18 @@ Dates are integer months (12*y + m); Blip duration is a fixed 60-month backgroun
 Every core below is proven unsatisfiable by omega in Mcu/Contradictions.lean,
 and every proper subset has an explicit integer model witness proving minimality.
 
-NOVEL FINDINGS
+KNOWN (FORMALLY DERIVED) FINDINGS — NOT NOVEL
 ------------------------------------------------------------------------
-N01: Peter Parker's stated ages (16 in Far From Home, 17 in No Way Home) contradict his August 2001 birth and the 5-year Blip; in late 2024 he is biologically 18, not 16-17.
-N02: Secret Invasion's own '30 years after Captain Marvel (1995)' clock lands in 2025, but Wikipedia's timeline chart and Disney+ order place it in 2026.
-N03: FATWS '6 months after Endgame' + Far From Home '8 months after Endgame' + Brave New World '2 years after FATWS' pin Brave New World to ~May 2026, ~6 months before its official Nov 2026 opening.
-N04: Iron Man 2's 'six months after Iron Man' cannot be reconciled simultaneously with Iron Man in 2008/2010 and Iron Man 2 in 2010/2011 across Wikipedia and the Official Timeline.
-N05: Brave New World '2 years after Falcon and Winter Soldier' (2024-04..07 -> 2026-04..07) is incompatible with its canonical Nov 2026 - Apr 2027 window.
+D01: Known (formally derived), cf. K06/press: Peter Parker's stated ages (16 in Far From Home, 17 in No Way Home) contradict his August 2001 birth and the 5-year Blip; in late 2024 he is biologically 18, not 16-17.
+   References: https://screenrant.com/spiderman-far-home-plot-hole-marvel-timeline-problem/ ; https://comicbook.com/marvel/news/spider-man-far-from-home-ruins-mcu-timeline-again/
+D02: Known (formally derived), cf. K20: Secret Invasion's own '30 years after Captain Marvel (1995)' clock lands in 2025, but Wikipedia's timeline chart and Disney+ order place it in 2026.
+   References: https://www.radiotimes.com/tv/sci-fi/secret-invasion-captain-marvel-connection/ ; https://time.com/6289141/secret-invasion-captain-marvel-refresher/
+D03: Known (formally derived), cf. K24: FATWS '+6mo', Far From Home '+8mo', and Brave New World '+2yr' pin Brave New World to ~April-July 2026, ~6 months before its official Nov 2026 opening.
+   References: https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/
+D04: Known (formally derived), cf. K15: Iron Man 2's 'six months after Iron Man' cannot be reconciled simultaneously with Iron Man in 2008/2010 and Iron Man 2 in 2010/2011 across Wikipedia and the Official Timeline.
+   References: https://screenrant.com/iron-man-2-mcu-retcon-captain-america-brave-new-world-factoid/ ; https://davidmdaut.com/2018/12/23/marvel-timeline-iron-man-2/
+D05: Known (formally derived), cf. K24: Brave New World '2 years after Falcon and Winter Soldier' (2024-04..07 -> 2026-04..07) is incompatible with its canonical Nov 2026 - Apr 2027 window.
+   References: https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/ ; https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/
 
 KNOWN ISSUES CATALOGUE
 ------------------------------------------------------------------------
@@ -101,7 +106,7 @@ Core 010  tags=['K06', 'K09', 'K14']
   - R_aaronDOB: Aaron Davis DOB April 19, 1984 [Homecoming Karen AI file; Official Timeline Redline]
   - R_aaronAge33: Karen AI: Aaron Davis, age 33 [Spider-Man: Homecoming; Official Timeline Redline]
 
-Core 011  tags=['N01']
+Core 011  tags=['D01']
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
   - C_farFromHome8mo: Far From Home begins eight months after Endgame [Wikipedia]
@@ -109,12 +114,12 @@ Core 011  tags=['N01']
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age16FFH: Peter is stated as 16 in Far From Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 012  tags=['N01']
+Core 012  tags=['D01']
   - A_noWayHome: No Way Home in late 2024 [Official Timeline (2023)]
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age17NWH: Peter is stated as 17 in No Way Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 013  tags=['N03']
+Core 013  tags=['D03']
   - A_farFromHome: Far From Home in Summer 2024 [Official Timeline (2023)]
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
@@ -141,7 +146,7 @@ Core 017  tags=['K06', 'K14']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
 
-Core 018  tags=['K20', 'N02']
+Core 018  tags=['D02', 'K20']
   - A_captainMarvel: Captain Marvel in Summer 1995 [Official Timeline (2023)]
   - A_secretInvasion_2026: Secret Invasion in 2026 [Wikipedia timeline diagram (2026)]
   - C_secretInvasion30yr: Secret Invasion: 'It started 30 years ago' (Prescod, Gravik) [Secret Invasion ep. 1; ScreenRant; TIME]
@@ -150,14 +155,14 @@ Core 019  tags=['K04']
   - A_hulk_2010: The Incredible Hulk in Spring 2010 [Official Timeline (2023)]
   - R_hulkEmail2008: Banner's email to Dr. Sterns is dated June 12, 2008 [The Incredible Hulk; Official Timeline Redline]
 
-Core 020  tags=['K15', 'N04']
+Core 020  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
 
-Core 021  tags=['K15', 'N04']
+Core 021  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -166,7 +171,7 @@ Core 021  tags=['K15', 'N04']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 022  tags=['K15', 'N04']
+Core 022  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -176,7 +181,7 @@ Core 023  tags=[]
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
 
-Core 024  tags=['K15', 'N04']
+Core 024  tags=['D04', 'K15']
   - A_ironMan_2008: Iron Man in Early-Spring 2008 [Official Timeline (2023)]
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -190,12 +195,12 @@ Core 026  tags=['K06']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
 
-Core 027  tags=['K15', 'N04']
+Core 027  tags=['D04', 'K15']
   - A_ironMan_2008: Iron Man in Early-Spring 2008 [Official Timeline (2023)]
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
 
-Core 028  tags=['K15', 'N04']
+Core 028  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -206,7 +211,7 @@ Core 029  tags=['K15']
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
 
-Core 030  tags=['K15', 'N04']
+Core 030  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -214,7 +219,7 @@ Core 030  tags=['K15', 'N04']
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 031  tags=['K15', 'N04']
+Core 031  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -229,7 +234,7 @@ Core 032  tags=['K15']
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 033  tags=['K15', 'N04']
+Core 033  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -246,7 +251,7 @@ Core 034  tags=['K15']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 035  tags=['K15', 'N04']
+Core 035  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -323,12 +328,12 @@ Core 044  tags=['K06', 'K14']
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
 
-Core 045  tags=['N05']
+Core 045  tags=['D05']
   - A_fatws: Falcon and Winter Soldier in Spring-Summer 2024 [Official Timeline (2023)]
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_braveNewWorld2yr: Brave New World begins two years after Falcon and Winter Soldier [Wikipedia]
 
-Core 046  tags=['N01']
+Core 046  tags=['D01']
   - A_noWayHome: No Way Home in late 2024 [Official Timeline (2023)]
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
@@ -405,7 +410,7 @@ Core 053  tags=['K06']
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 054  tags=['K14', 'N01']
+Core 054  tags=['D01', 'K14']
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
@@ -417,7 +422,7 @@ Core 054  tags=['K14', 'N01']
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
   - P_age16FFH: Peter is stated as 16 in Far From Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 055  tags=['K14', 'N01']
+Core 055  tags=['D01', 'K14']
   - A_farFromHome: Far From Home in Summer 2024 [Official Timeline (2023)]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
@@ -426,7 +431,7 @@ Core 055  tags=['K14', 'N01']
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
   - P_age16FFH: Peter is stated as 16 in Far From Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 056  tags=['K14', 'N01']
+Core 056  tags=['D01', 'K14']
   - A_fatws: Falcon and Winter Soldier in Spring-Summer 2024 [Official Timeline (2023)]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
@@ -452,6 +457,44 @@ Core 058  tags=['K02', 'K15']
   - R_tony21Takeover: Iron Man sizzle reel: Tony took over Stark Industries at age 21 [Iron Man opening awards ceremony; Official Timeline Redline]
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
+
+KNOWN-ISSUE SURVEY (ADDITIONAL SOURCES / THEMES)
+------------------------------------------------------------------------
+Marvel Studios' official timeline 'Redline Alerts' (SlashFilm list, incl. Bucky 1944/1945,
+Tony age 21, Vanko 1963/1966, Incredible Hulk 2007/2008/2010, Thor's age/decades,
+Homecoming 8 years, Decathlon Sept/Oct, Mark XLII, Aaron Davis age 33, Wanda 1988/1989):
+https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/
+Endgame branching-rule violations (Old Man Cap in the present, time-travel rules):
+https://screenrant.com/avengers-endgame-mcu-time-travel-rules-broken/
+Secret Invasion 30-year clock (1995 -> 2025 vs 2026 placement):
+https://www.radiotimes.com/tv/sci-fi/secret-invasion-captain-marvel-connection/
+https://time.com/6289141/secret-invasion-captain-marvel-refresher/
+Peter Parker age / Far From Home timeline problem:
+https://screenrant.com/spiderman-far-home-plot-hole-marvel-timeline-problem/
+https://comicbook.com/marvel/news/spider-man-far-from-home-ruins-mcu-timeline-again/
+https://www.bustle.com/p/how-old-is-peter-parker-in-spider-man-far-from-home-the-snap-complicates-his-high-school-class-in-a-big-way-17227122
+Brave New World timeline / Iron Man 2 retcon:
+https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/
+https://screenrant.com/iron-man-2-mcu-retcon-captain-america-brave-new-world-factoid/
+
+INVARIANTS AND POSTCONDITIONS (Mcu/Invariants.lean)
+------------------------------------------------------------------------
+Implemented:
+  - repairInvariant / Entails framework over Consistent-style models
+  - blip_is_five_years, peter_birth_month
+  - peter_biological_age_noWayHome_is_18
+  - repaired_entails_not_age16_ffh, repaired_entails_not_age17_nwh
+  - repaired_entails_ironMan2_at_least_13_months_after_ironMan
+  - post_secretInvasion_2025, post_braveNewWorld_before_august_2026
+  - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts
+  - repair_maximal_<id> for every dropped fact (19 maximality theorems)
+Proposed next checks:
+  - Link snap to infinityWar and unSnap to the Blip-end scene; check 5-year Blip
+    against the canonical Fall-2023 Endgame placement.
+  - Entailed upper/lower bounds on every event month from repairedFacts.
+  - Conditional postconditions for K02/K03/K04/K09/K12/K15 core subsets.
+  - Formalise K21 (kingpinSuit) and K22 (blipTerm) claim-variable constraints.
+  - Maximal-repair uniqueness / minimum-drop characterization via hitting sets.
 
 SOURCES
 ------------------------------------------------------------------------

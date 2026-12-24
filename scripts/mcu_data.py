@@ -140,12 +140,17 @@ def F(fid, kind, args, claim, source, known=None, tier="canonical"):
     }
 
 
-NOVEL_ISSUES = {
-    "N01": "Peter Parker's stated ages (16 in Far From Home, 17 in No Way Home) contradict his August 2001 birth and the 5-year Blip; in late 2024 he is biologically 18, not 16-17.",
-    "N02": "Secret Invasion's own '30 years after Captain Marvel (1995)' clock lands in 2025, but Wikipedia's timeline chart and Disney+ order place it in 2026.",
-    "N03": "FATWS '6 months after Endgame' + Far From Home '8 months after Endgame' + Brave New World '2 years after FATWS' pin Brave New World to ~May 2026, ~6 months before its official Nov 2026 opening.",
-    "N04": "Iron Man 2's 'six months after Iron Man' cannot be reconciled simultaneously with Iron Man in 2008/2010 and Iron Man 2 in 2010/2011 across Wikipedia and the Official Timeline.",
-    "N05": "Brave New World '2 years after Falcon and Winter Soldier' (2024-04..07 -> 2026-04..07) is incompatible with its canonical Nov 2026 - Apr 2027 window.",
+DERIVED_ISSUES = {
+    "D01": ("Known (formally derived), cf. K06/press: Peter Parker's stated ages (16 in Far From Home, 17 in No Way Home) contradict his August 2001 birth and the 5-year Blip; in late 2024 he is biologically 18, not 16-17.",
+            "https://screenrant.com/spiderman-far-home-plot-hole-marvel-timeline-problem/ ; https://comicbook.com/marvel/news/spider-man-far-from-home-ruins-mcu-timeline-again/"),
+    "D02": ("Known (formally derived), cf. K20: Secret Invasion's own '30 years after Captain Marvel (1995)' clock lands in 2025, but Wikipedia's timeline chart and Disney+ order place it in 2026.",
+            "https://www.radiotimes.com/tv/sci-fi/secret-invasion-captain-marvel-connection/ ; https://time.com/6289141/secret-invasion-captain-marvel-refresher/"),
+    "D03": ("Known (formally derived), cf. K24: FATWS '+6mo', Far From Home '+8mo', and Brave New World '+2yr' pin Brave New World to ~April-July 2026, ~6 months before its official Nov 2026 opening.",
+            "https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/"),
+    "D04": ("Known (formally derived), cf. K15: Iron Man 2's 'six months after Iron Man' cannot be reconciled simultaneously with Iron Man in 2008/2010 and Iron Man 2 in 2010/2011 across Wikipedia and the Official Timeline.",
+            "https://screenrant.com/iron-man-2-mcu-retcon-captain-america-brave-new-world-factoid/ ; https://davidmdaut.com/2018/12/23/marvel-timeline-iron-man-2/"),
+    "D05": ("Known (formally derived), cf. K24: Brave New World '2 years after Falcon and Winter Soldier' (2024-04..07 -> 2026-04..07) is incompatible with its canonical Nov 2026 - Apr 2027 window.",
+            "https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/ ; https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/"),
 }
 
 KNOWN_ISSUES = {
@@ -264,8 +269,8 @@ FACTS = [
     F("P_peterBirth", "Born", ["peter", month(2001, 8)], "Peter Parker born August 10, 2001", "Far From Home passport", "K24"),
     F("P_age14CW", "Age", ["peter", "civilWar", 14, 0], "Tony: recruited 'a 14-year-old kid' in Civil War", "Spider-Man: Homecoming", "K24", "dialogue"),
     F("P_age15HC", "Age", ["peter", "homecoming", 15, 0], "Peter: 'I'm 15' in Homecoming", "Spider-Man: Homecoming", "K24", "dialogue"),
-    F("P_age16FFH", "Age", ["peter", "farFromHome", 16, 1], "Peter is stated as 16 in Far From Home (Wikipedia)", "Wikipedia: Peter Parker (MCU) age table", "N01", "dialogue"),
-    F("P_age17NWH", "Age", ["peter", "noWayHome", 17, 1], "Peter is stated as 17 in No Way Home (Wikipedia)", "Wikipedia: Peter Parker (MCU) age table", "N01", "dialogue"),
+    F("P_age16FFH", "Age", ["peter", "farFromHome", 16, 1], "Peter is stated as 16 in Far From Home (Wikipedia)", "Wikipedia: Peter Parker (MCU) age table", "D01", "dialogue"),
+    F("P_age17NWH", "Age", ["peter", "noWayHome", 17, 1], "Peter is stated as 17 in No Way Home (Wikipedia)", "Wikipedia: Peter Parker (MCU) age table", "D01", "dialogue"),
 
     # --- Billy Maximoff / Billy Kaplan soul transfer (apparent age paradox) ---
     F("B_billyHexAge10", "Age", ["billyHex", "wandaVision", 10, 0], "Hex Billy is 10 at the end of WandaVision", "WandaVision ep. 5", "K24", "dialogue"),

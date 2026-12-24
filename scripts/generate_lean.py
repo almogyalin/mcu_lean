@@ -126,6 +126,7 @@ def emit_events():
         "  | Range (e : Event) (lo hi : Int)",
         "  | Claim (c : Claim) (lo hi : Int)",
         "  | Offset (a b : Event) (k : Int)",
+        "  | Within (a b : Event) (lo hi : Int)",
         "  | OffsetConst (a : Event) (c : Int) (k : Int)",
         "  | Before (a b : Event)",
         "  | Born (p : Person) (t : Int)",
@@ -140,6 +141,7 @@ def emit_events():
         "  | .Range e lo hi => lo ≤ m.time e ∧ m.time e ≤ hi",
         "  | .Claim c lo hi => lo ≤ m.claim c ∧ m.claim c ≤ hi",
         "  | .Offset a b k => m.time a - m.time b = k",
+        "  | .Within a b lo hi => lo ≤ m.time a - m.time b ∧ m.time a - m.time b ≤ hi",
         "  | .OffsetConst a c k => m.time a = c + k",
         "  | .Before a b => m.time a < m.time b",
         "  | .Born p t => m.birth p = t",
@@ -157,15 +159,31 @@ def emit_events():
 
 
 def maximal_repair():
-    order = {"canonical": 0, "dialogue": 1, "prop": 2}
-    candidates = sorted(m.FACTS, key=lambda f: (order.get(f["tier"], 3), f["id"]))
-    accepted = []
-    for f in candidates:
-        ok, model = m.solve(accepted + [f])
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint, milp
+
+    ids = [f["id"] for f in m.FACTS]
+    idx = {fid: k for k, fid in enumerate(ids)}
+    cores = [tuple(f["id"] for f in c) for c in m.enumerate_mus(m.FACTS)]
+    while True:
+        A = np.zeros((len(cores), len(ids)))
+        for r, core in enumerate(cores):
+            for fid in core:
+                A[r, idx[fid]] = 1
+        res = milp(
+            c=np.ones(len(ids)),
+            constraints=LinearConstraint(A, lb=1, ub=np.inf),
+            integrality=np.ones(len(ids)),
+            bounds=Bounds(0, 1),
+        )
+        dropped = {ids[k] for k, v in enumerate(res.x) if v > 0.5}
+        accepted = [f for f in m.FACTS if f["id"] not in dropped]
+        ok, model = m.solve(accepted)
         if ok:
-            accepted.append(f)
-            last_model = model
-    return accepted, last_model
+            return accepted, model
+        core = tuple(f["id"] for f in m.find_mus(accepted))
+        assert core not in cores
+        cores.append(core)
 
 
 def emit_canon(repair_facts, repair_model):
@@ -280,6 +298,7 @@ def emit_invariants(repair_facts, dropped):
         "def earth616OnlyFact : Fact → Bool",
         "  | .At e _ | .Year e _ | .Range e _ _ => decide (Event.universe e = .earth616)",
         "  | .OffsetConst a _ _ => decide (Event.universe a = .earth616)",
+        "  | .Within a b _ _ => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Offset a b _ | .Before a b => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Age _ e _ _ => decide (Event.universe e = .earth616)",
         "  | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _ => true",
@@ -315,8 +334,8 @@ def emit_invariants(repair_facts, dropped):
         "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
         "",
-        "theorem repaired_entails_ironMan2_at_least_13_months_after_ironMan :",
-        "    repairInvariant (fun m => 13 ≤ m.time .ironMan2 - m.time .ironMan) := by",
+        "theorem repaired_entails_ironMan2_at_least_6_months_after_ironMan :",
+        "    repairInvariant (fun m => 6 ≤ m.time .ironMan2 - m.time .ironMan) := by",
         "  intro m hblip h",
         "  simp [Fact.holds, Model.time, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
@@ -407,9 +426,24 @@ def emit_analysis(cores, dropped):
     lines += ["", "KNOWN ISSUES CATALOGUE", "-" * 72]
     for k, v in m.KNOWN_ISSUES.items():
         lines.append(f"{k}: {v}")
+    artefacts = [c for c in cores if m.solve(c, soft=True)[0]]
+    artefact_keys = {tuple(sorted(f["id"] for f in c)) for c in artefacts}
+    lines += [
+        "",
+        "MUS RECLASSIFICATION (P0-A: FUZZY-OFFSET TOLERANCE)",
+        "-" * 72,
+        f"{len(m.FUZZY_OFFSETS)} exact offsets tagged as fuzzy and widened to per-claim tolerance intervals.",
+        f"{len(artefacts)} of {len(cores)} hard MUS become satisfiable under tolerance (precision artefacts);",
+        f"{len(cores) - len(artefacts)} remain unsatisfiable (genuine hard contradictions).",
+        "Precision artefacts (disappear under tolerance):",
+    ]
+    for c in artefacts:
+        lines.append("  - " + ", ".join(f["id"] for f in c))
     lines += ["", "MINIMAL CONTRADICTION CORES", "-" * 72]
     for idx, core in enumerate(cores, 1):
-        lines.append(f"Core {idx:03d}  tags={core_tags(core)}")
+        key = tuple(sorted(f["id"] for f in core))
+        kind = "precision artefact" if key in artefact_keys else "genuine"
+        lines.append(f"Core {idx:03d}  {kind}  tags={core_tags(core)}")
         for f in core:
             lines.append(f"  - {f['id']}: {f['claim']} [{f['source']}]")
         lines.append("")
@@ -453,7 +487,7 @@ def emit_analysis(cores, dropped):
         "  - blip_is_five_years, peter_birth_month",
         "  - peter_biological_age_noWayHome_is_18",
         "  - repaired_entails_not_age16_ffh, repaired_entails_not_age17_nwh",
-        "  - repaired_entails_ironMan2_at_least_13_months_after_ironMan",
+        "  - repaired_entails_ironMan2_at_least_6_months_after_ironMan",
         "  - post_secretInvasion_2025, post_braveNewWorld_before_august_2026",
         "  - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts",
         f"  - repair_maximal_<id> for every dropped fact ({len(dropped)} maximality theorems)",
@@ -463,7 +497,8 @@ def emit_analysis(cores, dropped):
         "  - Entailed upper/lower bounds on every event month from repairedFacts.",
         "  - Conditional postconditions for K02/K03/K04/K09/K12/K15 core subsets.",
         "  - Formalise K21 (kingpinSuit) and K22 (blipTerm) claim-variable constraints.",
-        "  - Maximal-repair uniqueness / minimum-drop characterization via hitting sets.",
+         "  - Minimum-drop characterization done; check uniqueness of minimum hitting sets.",
+
         "",
         "SOURCES",
         "-" * 72,
@@ -492,6 +527,7 @@ def emit_analysis(cores, dropped):
 
 
 def emit_readme(cores, dropped):
+    artefacts = [c for c in cores if m.solve(c, soft=True)[0]]
     lines = [
         "# mcu_lean",
         "",
@@ -515,8 +551,9 @@ def emit_readme(cores, dropped):
         "- Dates are integer months: `month(y, m) = 12*y + m`, `m ∈ 1..12`.",
         f"- `Mcu.Events`: {len(m.EVENTS)} `Event`s (each tagged with a `Universe`), {len(m.PERSONS)} `Person`s,",
         f"  {len(m.CLAIM_VARS)} `Claim` variables, and a {len(fields())}-field `Model`.",
-        "- `Fact` has 11 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `OffsetConst`,",
-        "  `Before`, `Born`, `Blip`, `Same`, `Age`. `Age p e n blipped` means the biological age is `n`",
+        "- `Fact` has 12 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,",
+        "  `Before`, `Born`, `Blip`, `Same`, `Age`. `Within a b lo hi` expresses a fuzzy/tolerant offset;",
+        "  `Age p e n blipped` means the biological age is `n`",
         "  (12*n ≤ time e - birth p - (blipped ? blip : 0) ≤ 12*n + 11).",
         "- `Consistent fs := ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m`.",
         "- The Blip duration is a fixed 60-month background constant (`P_blipLength`).",
@@ -526,8 +563,10 @@ def emit_readme(cores, dropped):
         f"- {len(m.FACTS)} sourced facts covering canonical placements, on-screen/official relative claims,",
         "  officially acknowledged Redline Alerts, biological ages, and minor-character biographies.",
         f"- `scripts/mcu_data.py` solves the difference constraints exactly via Bellman-Ford and enumerates",
-        f"  minimal unsatisfiable subsets (MUSes): {len(cores)} distinct minimal cores.",
-        f"- A greedy maximal consistent repair accepts {len(m.FACTS) - len(dropped)} facts and drops {len(dropped)}:",
+        f"  minimal unsatisfiable subsets (MUSes): {len(cores)} distinct verified minimal cores",
+        "  (bounded catalogue, not exhaustive).",
+        f"- An exact minimum hitting-set repair (MILP + implicit MUS separation) accepts",
+        f"  {len(m.FACTS) - len(dropped)} facts and drops the minimum {len(dropped)}:",
         "  " + ", ".join(f"`{d}`" for d in dropped) + ".",
         f"- {len(m.KNOWN_ISSUES)} catalogued known issues (`K01`–`K28`) and {len(m.DERIVED_ISSUES)}",
         "  formally derived findings (`D01`–`D05`), all cross-referenced to published coverage.",
@@ -539,7 +578,7 @@ def emit_readme(cores, dropped):
         f"| `Mcu/Contradictions.lean` | `{len(cores)}` `unsat_NNN` theorems (each core unsatisfiable by `omega`) and `{sum(len(c) for c in cores)}` `minimal_NNN_JJ` theorems (explicit integer witnesses for every proper subset) |",
         "| `Mcu/Consistency.lean` | `repaired_consistent`, `full_facts_inconsistent` |",
         f"| `Mcu/Invariants.lean` | `{len(dropped)}` `repair_maximal_<id>` theorems (adding any dropped fact to `repairedFacts` is inconsistent) |",
-        "| `Mcu/Invariants.lean` | `blip_is_five_years`, `peter_birth_month`, `peter_biological_age_noWayHome_is_18`, `repaired_entails_not_age16_ffh`, `repaired_entails_not_age17_nwh`, `repaired_entails_ironMan2_at_least_13_months_after_ironMan` |",
+        "| `Mcu/Invariants.lean` | `blip_is_five_years`, `peter_birth_month`, `peter_biological_age_noWayHome_is_18`, `repaired_entails_not_age16_ffh`, `repaired_entails_not_age17_nwh`, `repaired_entails_ironMan2_at_least_6_months_after_ironMan` |",
         "| `Mcu/Invariants.lean` | Conditional postconditions `post_secretInvasion_2025` (30-year clock ⇒ ≤ 2025-12, not 2026) and `post_braveNewWorld_before_august_2026` (`+2yr` ⇒ ≤ 2026-07) |",
         "| `Mcu/Invariants.lean` | `repairedFacts_are_earth616_only`, `every_minimal_core_has_at_least_two_facts`, and the `Entails`/`repairInvariant` framework |",
         "",
@@ -551,6 +590,10 @@ def emit_readme(cores, dropped):
         f"- `K01`–`K13` match the 13 Miss Minutes \"Redline Alerts\" in Marvel Studios' *An Official Timeline*;",
         "  `K14`–`K28` cover press/fan-discussed issues, newer-project timelines, and minor-character",
         "  biographies (Sterns' 16-year imprisonment, Daredevil: Born Again's 7-year gap).",
+        f"- P0-A tolerance probe: {len(m.FUZZY_OFFSETS)} exact offsets are tagged as fuzzy; under per-claim",
+        f"  tolerance intervals {len(artefacts)} of the {len(cores)} hard cores become satisfiable (precision",
+        f"  artefacts) while {len(cores) - len(artefacts)} remain genuine contradictions. The Lean project",
+        "  stays on exact offsets; see `docs/analysis.txt` for the full classification.",
         "- Constraint-solving is over integer months; qualitative/physical contradictions (e.g. Pym",
         "  particles, quantum realm, overpowering transitivity) are catalogued but not formalised.",
         "- Full core-by-core listing and sources: `docs/analysis.txt`.",
@@ -561,7 +604,8 @@ def emit_readme(cores, dropped):
         "  canonical Fall-2023 `endgame` placement.",
         "- Entailed upper/lower bounds on every event month over `repairedFacts`.",
         "- Formalise `K21` (`kingpinSuit`) and `K22` (`blipTerm`) claim constraints.",
-        "- Per-variant character identities and `branchFrom` constraints for Endgame/Loki branching.",
+        "- P0-B/P1-A: first-class `Branch`, `SameBranch`, `Alive`, `UniqueActive`, `Prune` for",
+        "  Endgame/Loki branching and dual-instance Steve/Loki existence findings.",
         "- Directed `OverpowersAt a b e` relation and transitivity-violation search.",
         "",
     ]

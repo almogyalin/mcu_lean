@@ -301,6 +301,25 @@ BACKGROUND = [
     F("P_blipLength", "Blip", [60], "Blip suspends biological aging for 60 months", "Avengers: Endgame", "K24"),
 ]
 
+FUZZY_OFFSETS = {
+    "C_ironMan2_6mo": (4, 8),
+    "C_ironMan3_6mo": (4, 8),
+    "C_homecoming8": (92, 100),
+    "C_civilWar8IronMan": (92, 100),
+    "C_infinityWar6NY": (70, 74),
+    "C_infinityWar2CW": (22, 26),
+    "C_civilWar1AoU": (10, 14),
+    "C_ragnarok4DW": (46, 50),
+    "C_ragnarok2AoU": (22, 26),
+    "C_fatws6mo": (4, 8),
+    "C_farFromHome8mo": (6, 10),
+    "C_secretInvasion30yr": (354, 366),
+    "C_braveNewWorld2yr": (22, 26),
+    "K25_sterns16yr": (190, 194),
+    "K26_bornAgainPrologue7yr": (82, 86),
+    "K26_bornAgainPrologue1yr": (11, 13),
+}
+
 
 def variables():
     return (
@@ -311,7 +330,7 @@ def variables():
     )
 
 
-def translate_fact(f):
+def translate_fact(f, soft=False):
     """Return difference constraints (i, j, c) meaning x_i - x_j <= c."""
     kind, args = f["kind"], f["args"]
     ev = lambda a: ("event", a)
@@ -330,7 +349,8 @@ def translate_fact(f):
         return [(("claim", v), ("origin",), hi), (("origin",), ("claim", v), -lo)]
     if kind == "Offset":
         a, b, k = args
-        return [(ev(a), ev(b), k), (ev(b), ev(a), -k)]
+        lo, hi = FUZZY_OFFSETS.get(f["id"], (k, k)) if soft else (k, k)
+        return [(ev(a), ev(b), hi), (ev(b), ev(a), -lo)]
     if kind == "OffsetConst":
         a, c, k = args
         rhs = c + k
@@ -352,10 +372,10 @@ def translate_fact(f):
     raise ValueError(kind)
 
 
-def translate_facts(facts):
+def translate_facts(facts, soft=False):
     cons = [(("origin",), ("origin",), 0)]
     for f in facts:
-        cons.extend(translate_fact(f))
+        cons.extend(translate_fact(f, soft))
     return cons
 
 
@@ -402,25 +422,25 @@ def with_background(facts):
     return list(facts) + [f for f in BACKGROUND if f["id"] not in ids]
 
 
-def solve(facts):
+def solve(facts, soft=False):
     """Exact integer solver for difference constraints + Blip-age equalities."""
     all_facts = with_background(facts)
-    cons = translate_facts(all_facts)
+    cons = translate_facts(all_facts, soft)
     blip_val = next(f["args"][0] for f in all_facts if f["kind"] == "Blip")
     cons.append((("blip",), ("origin",), blip_val))
     cons.append((("origin",), ("blip",), -blip_val))
     cons.extend(age_interval_cons(all_facts, blip_val))
     ok, model = _bellman_ford(cons)
-    if ok and check_model(all_facts, model):
+    if ok and check_model(all_facts, model, soft):
         return True, model
     return False, None
 
 
-def check_model(facts, model):
+def check_model(facts, model, soft=False):
     def val(v):
         return model.get(v, 0)
 
-    for i, j, c in translate_facts(facts):
+    for i, j, c in translate_facts(facts, soft):
         if val(i) - val(j) > c:
             return False
     blip_val = next(f["args"][0] for f in with_background(facts) if f["kind"] == "Blip")

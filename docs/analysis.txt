@@ -1,7 +1,7 @@
 MCU Lean continuity analysis (Lean 4.35.0, no external dependencies)
 ========================================================================
 Events: 84  Persons: 9  Facts: 94  Minimal contradiction cores: 62
-Maximal consistent repair: 74 facts accepted, 20 dropped
+Maximal consistent repair: 75 facts accepted, 19 dropped
 
 Dates are integer months (12*y + m); Blip duration is a fixed 60-month background constant.
 Every core below is proven unsatisfiable by omega in Mcu/Contradictions.lean,
@@ -51,44 +51,61 @@ K26: Daredevil: Born Again: prologue 7 years after Daredevil S3 (2018) -> late 2
 K27: She-Hulk meta season finale crossed out in red ink / erased from Marvel's Official Timeline
 K28: Thor's inconsistent age revisited in Infinity War / Official Timeline TVA deflection
 
+MUS RECLASSIFICATION (P0-A: FUZZY-OFFSET TOLERANCE)
+------------------------------------------------------------------------
+16 exact offsets tagged as fuzzy and widened to per-claim tolerance intervals.
+10 of 62 hard MUS become satisfiable under tolerance (precision artefacts);
+52 remain unsatisfiable (genuine hard contradictions).
+Precision artefacts (disappear under tolerance):
+  - A_farFromHome, A_braveNewWorld, C_fatws6mo, C_farFromHome8mo, C_braveNewWorld2yr
+  - A_captainMarvel, A_secretInvasion_2026, C_secretInvasion30yr
+  - A_ironMan2_2010, A_ragnarok, C_ironMan2_6mo, C_civilWar8IronMan, C_civilWar1AoU, C_ragnarok2AoU
+  - A_ironMan2_2010, A_darkWorld, C_ironMan2_6mo, C_civilWar8IronMan, C_civilWar1AoU, C_ragnarok4DW, C_ragnarok2AoU
+  - A_ironMan2_2010, A_infinityWar, C_ironMan2_6mo, C_civilWar8IronMan, C_infinityWar2CW
+  - A_darkWorld, A_ironMan3, C_ironMan3_6mo, C_infinityWar6NY, C_infinityWar2CW, C_civilWar1AoU, C_ragnarok4DW, C_ragnarok2AoU
+  - A_civilWar, A_ironMan3, C_ironMan3_6mo, C_infinityWar6NY, C_infinityWar2CW
+  - A_ragnarok, A_ironMan3, C_ironMan3_6mo, C_infinityWar6NY, C_infinityWar2CW, C_civilWar1AoU, C_ragnarok2AoU
+  - A_noWayHome, A_braveNewWorld, C_fatws6mo, C_farFromHome8mo, C_braveNewWorld2yr, P_age16FFH, P_age17NWH
+  - C_homecoming8, C_infinityWar6NY, C_infinityWar2CW, C_fatws6mo, C_farFromHome8mo, C_braveNewWorld2yr, R_hulkEmail2008, R_aaronDOB, R_aaronAge33, P_age14CW, P_age16FFH, K25_sterns16yr, K25_captureAtHulk
+
 MINIMAL CONTRADICTION CORES
 ------------------------------------------------------------------------
-Core 001  tags=['K25']
+Core 001  genuine  tags=['K25']
   - K25_sterns16yr: Samuel Sterns: Ross kept him locked up for 16 years [Captain America: Brave New World; SlashFilm 1790956; CBR]
   - K25_furyBigWeek2012: Fury's Big Week: Sterns in S.H.I.E.L.D. custody in 2012 [Fury's Big Week; CBR]
   - K25_rossElectionNov2026: Ross's presidential election / inauguration in November 2026 [MovieWeb; ScreenRant]
 
-Core 002  tags=['K11']
+Core 002  genuine  tags=['K11']
   - R_thor1500: Thor says he is 1500 years old in 2025 [Thor: Love and Thunder; Official Timeline Redline]
   - R_thor595: Miss Minutes: Thor was a baby around 595 CE [Official Timeline (2023) Redline Alert]
   - R_thor1500eq: The two Thor birth-year claims refer to the same Thor [identity of referent]
 
-Core 003  tags=['K12']
+Core 003  genuine  tags=['K12']
   - R_wanda1989: Jimmy Woo briefing: Wanda and Pietro born in 1989 [WandaVision; Official Timeline Redline]
   - R_wanda1988: S.W.O.R.D. file: Wanda born in 1988 [WandaVision; Official Timeline Redline]
 
-Core 004  tags=['K04', 'K25']
+Core 004  genuine  tags=['K04', 'K25']
   - R_hulkOrders2007: Blonsky's military orders are dated 2007 [The Incredible Hulk; Official Timeline Redline]
   - K25_captureAtHulk: Sterns is captured immediately after the Abomination's Harlem rampage [The Incredible Hulk; CBR]
   - K25_furyBigWeek2012: Fury's Big Week: Sterns in S.H.I.E.L.D. custody in 2012 [Fury's Big Week; CBR]
 
-Core 005  tags=['K04']
+Core 005  genuine  tags=['K04']
   - R_hulkEmail2008: Banner's email to Dr. Sterns is dated June 12, 2008 [The Incredible Hulk; Official Timeline Redline]
   - R_hulkOrders2007: Blonsky's military orders are dated 2007 [The Incredible Hulk; Official Timeline Redline]
 
-Core 006  tags=['K07']
+Core 006  genuine  tags=['K07']
   - R_decathlonSept: Academic Decathlon poster in Peter's bedroom: September [Homecoming; Official Timeline Redline]
   - R_decathlonOct: Academic Decathlon poster at Midtown High: October [Homecoming; Official Timeline Redline]
 
-Core 007  tags=['K03']
+Core 007  genuine  tags=['K03']
   - R_anton1963: JARVIS: Anton Vanko defected in 1963 [Iron Man 2; Official Timeline Redline]
   - R_anton1966: Newspaper: Anton Vanko defected Oct 16, 1966 [Iron Man 2; Official Timeline Redline]
 
-Core 008  tags=['K01']
+Core 008  genuine  tags=['K01']
   - R_bucky1944: Smithsonian exhibit: Bucky fell from the train in 1944 [Captain America: The Winter Soldier; Official Timeline Redline]
   - R_bucky1945: Arnim Zola: Bucky was captured in 1945 [Captain America: The Winter Soldier; Official Timeline Redline]
 
-Core 009  tags=['K02', 'K15']
+Core 009  genuine  tags=['K02', 'K15']
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - R_starkDeath: Howard and Maria Stark assassinated Dec 16, 1991 [Civil War; Wikipedia]
   - R_tony21AtDeath: Tony Stark was 21 when his parents died (Iron Man 2 / Civil War) [Iron Man 2; Civil War; Official Timeline Redline]
@@ -96,7 +113,7 @@ Core 009  tags=['K02', 'K15']
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
 
-Core 010  tags=['K02', 'K14', 'K15']
+Core 010  genuine  tags=['K02', 'K14', 'K15']
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
@@ -106,27 +123,27 @@ Core 010  tags=['K02', 'K14', 'K15']
   - R_tony21AtDeath: Tony Stark was 21 when his parents died (Iron Man 2 / Civil War) [Iron Man 2; Civil War; Official Timeline Redline]
   - R_tony21Takeover: Iron Man sizzle reel: Tony took over Stark Industries at age 21 [Iron Man opening awards ceremony; Official Timeline Redline]
 
-Core 011  tags=['K06', 'K14']
+Core 011  genuine  tags=['K06', 'K14']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 012  tags=['K06', 'K09', 'K14']
+Core 012  genuine  tags=['K06', 'K09', 'K14']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
   - R_aaronDOB: Aaron Davis DOB April 19, 1984 [Homecoming Karen AI file; Official Timeline Redline]
   - R_aaronAge33: Karen AI: Aaron Davis, age 33 [Spider-Man: Homecoming; Official Timeline Redline]
 
-Core 013  tags=['K04', 'K25']
+Core 013  genuine  tags=['K04', 'K25']
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - R_hulkEmail2008: Banner's email to Dr. Sterns is dated June 12, 2008 [The Incredible Hulk; Official Timeline Redline]
   - K25_sterns16yr: Samuel Sterns: Ross kept him locked up for 16 years [Captain America: Brave New World; SlashFilm 1790956; CBR]
   - K25_captureAtHulk: Sterns is captured immediately after the Abomination's Harlem rampage [The Incredible Hulk; CBR]
 
-Core 014  tags=['D01']
+Core 014  genuine  tags=['D01']
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
   - C_farFromHome8mo: Far From Home begins eight months after Endgame [Wikipedia]
@@ -134,55 +151,55 @@ Core 014  tags=['D01']
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age16FFH: Peter is stated as 16 in Far From Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 015  tags=['D01']
+Core 015  genuine  tags=['D01']
   - A_noWayHome: No Way Home in late 2024 [Official Timeline (2023)]
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age17NWH: Peter is stated as 17 in No Way Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 016  tags=['D03']
+Core 016  precision artefact  tags=['D03']
   - A_farFromHome: Far From Home in Summer 2024 [Official Timeline (2023)]
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
   - C_farFromHome8mo: Far From Home begins eight months after Endgame [Wikipedia]
   - C_braveNewWorld2yr: Brave New World begins two years after Falcon and Winter Soldier [Wikipedia]
 
-Core 017  tags=['K20']
+Core 017  genuine  tags=['K20']
   - A_secretInvasion_2026: Secret Invasion in 2026 [Wikipedia timeline diagram (2026)]
   - A_secretInvasion_2025: Secret Invasion in 2025 (press / 30-year clock) [TIME / Radio Times / ScreenRant]
 
-Core 018  tags=['K14']
+Core 018  genuine  tags=['K14']
   - A_ironMan3: Iron Man 3: Christmas 2013 into early 2014 [Official Timeline (2023)]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
 
-Core 019  tags=['K14']
+Core 019  genuine  tags=['K14']
   - A_ironMan3: Iron Man 3: Christmas 2013 into early 2014 [Official Timeline (2023)]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
 
-Core 020  tags=['K06', 'K14']
+Core 020  genuine  tags=['K06', 'K14']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - A_ironMan3: Iron Man 3: Christmas 2013 into early 2014 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
 
-Core 021  tags=['D02', 'K20']
+Core 021  precision artefact  tags=['D02', 'K20']
   - A_captainMarvel: Captain Marvel in Summer 1995 [Official Timeline (2023)]
   - A_secretInvasion_2026: Secret Invasion in 2026 [Wikipedia timeline diagram (2026)]
   - C_secretInvasion30yr: Secret Invasion: 'It started 30 years ago' (Prescod, Gravik) [Secret Invasion ep. 1; ScreenRant; TIME]
 
-Core 022  tags=['K04']
+Core 022  genuine  tags=['K04']
   - A_hulk_2010: The Incredible Hulk in Spring 2010 [Official Timeline (2023)]
   - R_hulkEmail2008: Banner's email to Dr. Sterns is dated June 12, 2008 [The Incredible Hulk; Official Timeline Redline]
 
-Core 023  tags=['D04', 'K15']
+Core 023  genuine  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
 
-Core 024  tags=['D04', 'K15']
+Core 024  genuine  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -191,47 +208,47 @@ Core 024  tags=['D04', 'K15']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 025  tags=['D04', 'K15']
+Core 025  genuine  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
 
-Core 026  tags=[]
+Core 026  genuine  tags=[]
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
 
-Core 027  tags=['D04', 'K15']
+Core 027  genuine  tags=['D04', 'K15']
   - A_ironMan_2008: Iron Man in Early-Spring 2008 [Official Timeline (2023)]
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
 
-Core 028  tags=[]
+Core 028  genuine  tags=[]
   - A_ironMan_2008: Iron Man in Early-Spring 2008 [Official Timeline (2023)]
   - A_ironMan_2010: Iron Man in 2010 (Wikipedia timeline diagram / First 10 Years) [Wikipedia MCU timeline diagram]
 
-Core 029  tags=['K06']
+Core 029  genuine  tags=['K06']
   - A_avengers: The Avengers / Battle of New York in Spring 2012 [Official Timeline (2023); Endgame]
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
 
-Core 030  tags=['D04', 'K15']
+Core 030  genuine  tags=['D04', 'K15']
   - A_ironMan_2008: Iron Man in Early-Spring 2008 [Official Timeline (2023)]
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
 
-Core 031  tags=['D04', 'K15']
+Core 031  genuine  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
 
-Core 032  tags=['K15']
+Core 032  genuine  tags=['K15']
   - A_ironMan_2010: Iron Man in 2010 (Wikipedia timeline diagram / First 10 Years) [Wikipedia MCU timeline diagram]
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
 
-Core 033  tags=['D04', 'K15']
+Core 033  genuine  tags=['D04', 'K15']
   - A_ironMan2_2011: Iron Man 2 in 2011 [Wikipedia MCU timeline diagram]
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -239,7 +256,7 @@ Core 033  tags=['D04', 'K15']
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 034  tags=['D04', 'K15']
+Core 034  precision artefact  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -247,14 +264,14 @@ Core 034  tags=['D04', 'K15']
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 035  tags=['K15']
+Core 035  genuine  tags=['K15']
   - A_ironMan_2010: Iron Man in 2010 (Wikipedia timeline diagram / First 10 Years) [Wikipedia MCU timeline diagram]
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 036  tags=['D04', 'K15']
+Core 036  precision artefact  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
@@ -263,7 +280,7 @@ Core 036  tags=['D04', 'K15']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 037  tags=['K15']
+Core 037  genuine  tags=['K15']
   - A_ironMan_2010: Iron Man in 2010 (Wikipedia timeline diagram / First 10 Years) [Wikipedia MCU timeline diagram]
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
@@ -271,26 +288,26 @@ Core 037  tags=['K15']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 038  tags=['D04', 'K15']
+Core 038  precision artefact  tags=['D04', 'K15']
   - A_ironMan2_2010: Iron Man 2 in Spring 2010 [Official Timeline (2023)]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_ironMan2_6mo: Iron Man 2 is set six months after Iron Man [Iron Man 2 title card & dialogue; Wikipedia Phase One]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
 
-Core 039  tags=['K15']
+Core 039  genuine  tags=['K15']
   - A_ironMan_2010: Iron Man in 2010 (Wikipedia timeline diagram / First 10 Years) [Wikipedia MCU timeline diagram]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
 
-Core 040  tags=['K06']
+Core 040  genuine  tags=['K06']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - A_infinityWar: Infinity War in Spring 2018 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
 
-Core 041  tags=['K06']
+Core 041  genuine  tags=['K06']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
@@ -300,14 +317,14 @@ Core 041  tags=['K06']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 042  tags=['K06']
+Core 042  genuine  tags=['K06']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
 
-Core 043  tags=['K06']
+Core 043  genuine  tags=['K06']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
@@ -316,7 +333,7 @@ Core 043  tags=['K06']
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 044  tags=['K14']
+Core 044  precision artefact  tags=['K14']
   - A_darkWorld: Thor: The Dark World in Fall 2013 [Official Timeline (2023); Endgame]
   - A_ironMan3: Iron Man 3: Christmas 2013 into early 2014 [Official Timeline (2023)]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
@@ -326,14 +343,14 @@ Core 044  tags=['K14']
   - C_ragnarok4DW: Ragnarok begins four years after The Dark World [Wikipedia]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 045  tags=['K14']
+Core 045  precision artefact  tags=['K14']
   - A_civilWar: Civil War in Spring 2016 [Official Timeline (2023)]
   - A_ironMan3: Iron Man 3: Christmas 2013 into early 2014 [Official Timeline (2023)]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
 
-Core 046  tags=['K14']
+Core 046  precision artefact  tags=['K14']
   - A_ragnarok: Thor: Ragnarok in Fall 2017 [Official Timeline (2023)]
   - A_ironMan3: Iron Man 3: Christmas 2013 into early 2014 [Official Timeline (2023)]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
@@ -342,18 +359,18 @@ Core 046  tags=['K14']
   - C_civilWar1AoU: Civil War begins a year after Age of Ultron [Wikipedia (Russo brothers)]
   - C_ragnarok2AoU: Ragnarok begins two years after Age of Ultron [Wikipedia]
 
-Core 047  tags=['K06', 'K14']
+Core 047  genuine  tags=['K06', 'K14']
   - A_homecoming: Homecoming in Fall 2016 [Official Timeline (2023)]
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
 
-Core 048  tags=['D05']
+Core 048  genuine  tags=['D05']
   - A_fatws: Falcon and Winter Soldier in Spring-Summer 2024 [Official Timeline (2023)]
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_braveNewWorld2yr: Brave New World begins two years after Falcon and Winter Soldier [Wikipedia]
 
-Core 049  tags=['D01']
+Core 049  precision artefact  tags=['D01']
   - A_noWayHome: No Way Home in late 2024 [Official Timeline (2023)]
   - A_braveNewWorld: Brave New World: begins Nov 2026, mainly early 2027 [Wikipedia]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
@@ -362,7 +379,7 @@ Core 049  tags=['D01']
   - P_age16FFH: Peter is stated as 16 in Far From Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
   - P_age17NWH: Peter is stated as 17 in No Way Home (Wikipedia) [Wikipedia: Peter Parker (MCU) age table]
 
-Core 050  tags=['K02', 'K14', 'K15']
+Core 050  genuine  tags=['K02', 'K14', 'K15']
   - C_ironMan3_6mo: Iron Man 3 is about six months after The Avengers [Kevin Feige / /Film; Wikipedia Phase Two]
   - C_ironMan3_13yr: Iron Man 3: '13 years' since New Year's Eve 1999 [Iron Man 3 dialogue]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
@@ -371,7 +388,7 @@ Core 050  tags=['K02', 'K14', 'K15']
   - R_tonyBirth: Tony Stark born May 29, 1970 [Wikipedia / MCU Wiki]
   - R_tony21Takeover: Iron Man sizzle reel: Tony took over Stark Industries at age 21 [Iron Man opening awards ceremony; Official Timeline Redline]
 
-Core 051  tags=['K02', 'K06', 'K15']
+Core 051  genuine  tags=['K02', 'K06', 'K15']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
@@ -381,7 +398,7 @@ Core 051  tags=['K02', 'K06', 'K15']
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 052  tags=['K02', 'K06', 'K09', 'K15']
+Core 052  genuine  tags=['K02', 'K06', 'K09', 'K15']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
@@ -391,7 +408,7 @@ Core 052  tags=['K02', 'K06', 'K09', 'K15']
   - R_aaronDOB: Aaron Davis DOB April 19, 1984 [Homecoming Karen AI file; Official Timeline Redline]
   - R_aaronAge33: Karen AI: Aaron Davis, age 33 [Spider-Man: Homecoming; Official Timeline Redline]
 
-Core 053  tags=['K02', 'K06', 'K15']
+Core 053  genuine  tags=['K02', 'K06', 'K15']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
@@ -402,7 +419,7 @@ Core 053  tags=['K02', 'K06', 'K15']
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 054  tags=['K02', 'K06', 'K09', 'K15']
+Core 054  genuine  tags=['K02', 'K06', 'K09', 'K15']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
@@ -413,7 +430,7 @@ Core 054  tags=['K02', 'K06', 'K09', 'K15']
   - R_aaronDOB: Aaron Davis DOB April 19, 1984 [Homecoming Karen AI file; Official Timeline Redline]
   - R_aaronAge33: Karen AI: Aaron Davis, age 33 [Spider-Man: Homecoming; Official Timeline Redline]
 
-Core 055  tags=['K02', 'K09', 'K15']
+Core 055  genuine  tags=['K02', 'K09', 'K15']
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - R_starkDeath: Howard and Maria Stark assassinated Dec 16, 1991 [Civil War; Wikipedia]
   - R_tony21AtDeath: Tony Stark was 21 when his parents died (Iron Man 2 / Civil War) [Iron Man 2; Civil War; Official Timeline Redline]
@@ -423,7 +440,7 @@ Core 055  tags=['K02', 'K09', 'K15']
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 056  tags=['D01', 'K02', 'K04', 'K15', 'K25']
+Core 056  genuine  tags=['D01', 'K02', 'K04', 'K15', 'K25']
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
   - C_farFromHome8mo: Far From Home begins eight months after Endgame [Wikipedia]
@@ -437,7 +454,7 @@ Core 056  tags=['D01', 'K02', 'K04', 'K15', 'K25']
   - K25_sterns16yr: Samuel Sterns: Ross kept him locked up for 16 years [Captain America: Brave New World; SlashFilm 1790956; CBR]
   - K25_captureAtHulk: Sterns is captured immediately after the Abomination's Harlem rampage [The Incredible Hulk; CBR]
 
-Core 057  tags=['D01', 'K04', 'K06', 'K09', 'K25']
+Core 057  precision artefact  tags=['D01', 'K04', 'K06', 'K09', 'K25']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
@@ -452,7 +469,7 @@ Core 057  tags=['D01', 'K04', 'K06', 'K09', 'K25']
   - K25_sterns16yr: Samuel Sterns: Ross kept him locked up for 16 years [Captain America: Brave New World; SlashFilm 1790956; CBR]
   - K25_captureAtHulk: Sterns is captured immediately after the Abomination's Harlem rampage [The Incredible Hulk; CBR]
 
-Core 058  tags=['D01', 'K02', 'K04', 'K15', 'K25']
+Core 058  genuine  tags=['D01', 'K02', 'K04', 'K15', 'K25']
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - C_fatws6mo: Falcon and Winter Soldier is six months after Endgame [Wikipedia]
   - C_farFromHome8mo: Far From Home begins eight months after Endgame [Wikipedia]
@@ -465,14 +482,14 @@ Core 058  tags=['D01', 'K02', 'K04', 'K15', 'K25']
   - K25_sterns16yr: Samuel Sterns: Ross kept him locked up for 16 years [Captain America: Brave New World; SlashFilm 1790956; CBR]
   - K25_captureAtHulk: Sterns is captured immediately after the Abomination's Harlem rampage [The Incredible Hulk; CBR]
 
-Core 059  tags=['K06']
+Core 059  genuine  tags=['K06']
   - C_homecoming8: Homecoming title card / Adrian Toomes: 8 years after Battle of New York [Spider-Man: Homecoming; Official Timeline Redline Alert]
   - C_infinityWar6NY: Tony in Infinity War: Thanos has been in his head for six years since New York [Avengers: Infinity War; Wikipedia]
   - C_infinityWar2CW: Infinity War is two years after Civil War [Wikipedia (Russo brothers)]
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 060  tags=['K02', 'K09', 'K15']
+Core 060  genuine  tags=['K02', 'K09', 'K15']
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - R_tonyBirth: Tony Stark born May 29, 1970 [Wikipedia / MCU Wiki]
   - R_tony21Takeover: Iron Man sizzle reel: Tony took over Stark Industries at age 21 [Iron Man opening awards ceremony; Official Timeline Redline]
@@ -481,14 +498,14 @@ Core 060  tags=['K02', 'K09', 'K15']
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
   - P_age15HC: Peter: 'I'm 15' in Homecoming [Spider-Man: Homecoming]
 
-Core 061  tags=['K02', 'K15']
+Core 061  genuine  tags=['K02', 'K15']
   - C_civilWar8IronMan: Civil War dialogue: eight years since Iron Man / Stark's beginnings [Wikipedia: MCU timeline Overview; Age of Ultron]
   - R_tonyBirth: Tony Stark born May 29, 1970 [Wikipedia / MCU Wiki]
   - R_tony21Takeover: Iron Man sizzle reel: Tony took over Stark Industries at age 21 [Iron Man opening awards ceremony; Official Timeline Redline]
   - P_peterBirth: Peter Parker born August 10, 2001 [Far From Home passport]
   - P_age14CW: Tony: recruited 'a 14-year-old kid' in Civil War [Spider-Man: Homecoming]
 
-Core 062  tags=['K04', 'K25']
+Core 062  genuine  tags=['K04', 'K25']
   - R_hulkEmail2008: Banner's email to Dr. Sterns is dated June 12, 2008 [The Incredible Hulk; Official Timeline Redline]
   - K25_captureAtHulk: Sterns is captured immediately after the Abomination's Harlem rampage [The Incredible Hulk; CBR]
   - K25_furyBigWeek2012: Fury's Big Week: Sterns in S.H.I.E.L.D. custody in 2012 [Fury's Big Week; CBR]
@@ -532,17 +549,17 @@ Implemented:
   - blip_is_five_years, peter_birth_month
   - peter_biological_age_noWayHome_is_18
   - repaired_entails_not_age16_ffh, repaired_entails_not_age17_nwh
-  - repaired_entails_ironMan2_at_least_13_months_after_ironMan
+  - repaired_entails_ironMan2_at_least_6_months_after_ironMan
   - post_secretInvasion_2025, post_braveNewWorld_before_august_2026
   - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts
-  - repair_maximal_<id> for every dropped fact (20 maximality theorems)
+  - repair_maximal_<id> for every dropped fact (19 maximality theorems)
 Proposed next checks:
   - Link snap to infinityWar and unSnap to the Blip-end scene; check 5-year Blip
     against the canonical Fall-2023 Endgame placement.
   - Entailed upper/lower bounds on every event month from repairedFacts.
   - Conditional postconditions for K02/K03/K04/K09/K12/K15 core subsets.
   - Formalise K21 (kingpinSuit) and K22 (blipTerm) claim-variable constraints.
-  - Maximal-repair uniqueness / minimum-drop characterization via hitting sets.
+  - Minimum-drop characterization done; check uniqueness of minimum hitting sets.
 
 SOURCES
 ------------------------------------------------------------------------

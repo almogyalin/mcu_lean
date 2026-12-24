@@ -506,6 +506,7 @@ inductive Fact where
   | Range (e : Event) (lo hi : Int)
   | Claim (c : Claim) (lo hi : Int)
   | Offset (a b : Event) (k : Int)
+  | Within (a b : Event) (lo hi : Int)
   | OffsetConst (a : Event) (c : Int) (k : Int)
   | Before (a b : Event)
   | Born (p : Person) (t : Int)
@@ -520,6 +521,7 @@ def Fact.holds (m : Model) : Fact → Prop
   | .Range e lo hi => lo ≤ m.time e ∧ m.time e ≤ hi
   | .Claim c lo hi => lo ≤ m.claim c ∧ m.claim c ≤ hi
   | .Offset a b k => m.time a - m.time b = k
+  | .Within a b lo hi => lo ≤ m.time a - m.time b ∧ m.time a - m.time b ≤ hi
   | .OffsetConst a c k => m.time a = c + k
   | .Before a b => m.time a < m.time b
   | .Born p t => m.birth p = t

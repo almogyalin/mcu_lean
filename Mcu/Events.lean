@@ -702,7 +702,10 @@ def Fact.holds (m : Model) : Fact → Prop
   | .Pruned e => decide (Event.pruned e = true)
   | .Dies p e => m.death p = m.time e
   | .Alive p e => m.birth p ≤ m.time e ∧ m.time e < m.death p
-  | .UniqueActive _ anchor other => m.branch anchor = m.branch other
+  | .UniqueActive p anchor other =>
+      m.branch anchor = m.branch other ∧
+      m.birth p ≤ m.time anchor ∧ m.time anchor < m.death p ∧
+      m.birth p ≤ m.time other ∧ m.time other < m.death p
   | .AllowDuplicate _ _ => True
 
 def Consistent (fs : List Fact) : Prop :=

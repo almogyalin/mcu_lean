@@ -503,7 +503,15 @@ def translate_fact(f, soft=False):
         p, e = args
         # born <= event and event < death (alive at event)
         return [(("birth", p), ev(e), 0), (ev(e), ("death", p), -1)]
-    if kind in ("SplitAt", "OnBranch", "SameBranch", "Pruned", "UniqueActive", "AllowDuplicate"):
+    if kind == "UniqueActive":
+        p, anchor, other = args
+        return [
+            (("birth", p), ev(anchor), 0),
+            (ev(anchor), ("death", p), -1),
+            (("birth", p), ev(other), 0),
+            (ev(other), ("death", p), -1),
+        ]
+    if kind in ("SplitAt", "OnBranch", "SameBranch", "Pruned", "AllowDuplicate"):
         return []
     raise ValueError(kind)
 

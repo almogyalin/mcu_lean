@@ -259,7 +259,9 @@ FACTS = [
     F("C_ragnarok4DW", "Offset", ["ragnarok", "darkWorld", 48], "Ragnarok begins four years after The Dark World", "Wikipedia", "K24", "dialogue"),
     F("C_ragnarok2AoU", "Offset", ["ragnarok", "ageOfUltron", 24], "Ragnarok begins two years after Age of Ultron", "Wikipedia", "K24", "dialogue"),
     F("C_antManWasp2CW", "Offset", ["antManWasp", "civilWar", 24], "Ant-Man and the Wasp is two years after Civil War", "Wikipedia", "K24", "dialogue"),
-    F("C_blip5years", "Offset", ["unSnap", "snap", 60], "The Blip lasts five years", "Avengers: Endgame", "K24", "dialogue"),
+    F("C_blip5years", "Within", ["unSnap", "snap", 54, 72], "The Blip lasts roughly five years", "Avengers: Endgame", "K24", "dialogue"),
+    F("A_snapInfinityWar", "Offset", ["snap", "infinityWar", 0], "Thanos' Snap occurs in Avengers: Infinity War", "Avengers: Infinity War", "K24"),
+    F("A_blipEndEndgame", "Offset", ["unSnap", "endgame", 0], "Hulk reverses the Snap in the Endgame final battle", "Avengers: Endgame", "K24"),
     F("C_wandaVision3weeks", "Range", ["wandaVision", month(2023, 10), month(2023, 12)], "WandaVision is three weeks after Endgame", "Wikipedia", "K24", "dialogue"),
     F("C_fatws6mo", "Offset", ["fatws", "endgame", 6], "Falcon and Winter Soldier is six months after Endgame", "Wikipedia", "K24", "dialogue"),
     F("C_farFromHome8mo", "Offset", ["farFromHome", "endgame", 8], "Far From Home begins eight months after Endgame", "Wikipedia", "K24", "dialogue"),
@@ -506,6 +508,9 @@ def translate_fact(f, soft=False):
     if kind == "Claim":
         v, lo, hi = args
         return [(("claim", v), ("origin",), hi), (("origin",), ("claim", v), -lo)]
+    if kind == "Within":
+        a, b, lo, hi = args
+        return [(ev(a), ev(b), hi), (ev(b), ev(a), -lo)]
     if kind == "Offset":
         a, b, k = args
         tol = f.get("tolerance")

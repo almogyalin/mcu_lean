@@ -34,7 +34,9 @@ every Lean module, `README.md`, and `docs/analysis.txt`.
 
 - 109 sourced facts covering canonical placements, on-screen/official relative claims,
   officially acknowledged Redline Alerts, biological ages, minor-character biographies,
-  and first-class branch-identity/pruning claims (Endgame/Loki).
+  branch-identity/pruning claims (Endgame/Loki), and existence/absence dual-instance checks.
+- Fact metadata includes `scope` (within/across/global), `rule` (data/rule/override), and `source_kind`;
+  per-claim offset tolerance is supported in Python soft mode (`tolerance` / `FUZZY_OFFSETS`).
 - `scripts/mcu_data.py` solves the difference constraints exactly via Bellman-Ford and enumerates
   minimal unsatisfiable subsets (MUSes): 66 distinct verified minimal cores
   (bounded catalogue, not exhaustive), including a 3-fact branch-identity core for K17/D06.
@@ -80,6 +82,8 @@ every Lean module, `README.md`, and `docs/analysis.txt`.
   canonical Fall-2023 `endgame` placement.
 - Entailed upper/lower bounds on every event month over `repairedFacts`.
 - Formalise `K21` (`kingpinSuit`) and `K22` (`blipTerm`) claim constraints.
-- P1-A: existence/absence (`Alive`, `UniqueActive`, `AllowDuplicate`) for dual-instance
-  Steve/Loki existence findings.
+- P1-A: existence/absence (`Alive`, `UniqueActive`, `AllowDuplicate`, `Frozen`) for dual-instance
+  Steve/Loki findings; `UniqueActive` is alive+same-branch; `Frozen` is excluded from uniqueness.
+- P1-B/C scaffolding: `Causes` constructor, prune-forward SameBranch guard in Python,
+  and fact metadata (`scope`/`rule`/`source_kind`) + per-claim tolerances.
 - Directed `OverpowersAt a b e` relation and transitivity-violation search.

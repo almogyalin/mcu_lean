@@ -67,6 +67,10 @@ def fact_term(f) -> str:
         return f"(Fact.UniqueActive .{a[0]} .{a[1]} .{a[2]})"
     if k == "AllowDuplicate":
         return f"(Fact.AllowDuplicate .{a[0]} .{a[1]})"
+    if k == "Frozen":
+        return f"(Fact.Frozen .{a[0]} .{a[1]})"
+    if k == "Causes":
+        return f"(Fact.Causes .{a[0]} .{a[1]})"
     raise ValueError(k)
 
 
@@ -198,6 +202,8 @@ def emit_events():
         "  | Alive (p : Person) (e : Event)",
         "  | UniqueActive (p : Person) (anchor other : Event)",
         "  | AllowDuplicate (p : Person) (e : Event)",
+        "  | Frozen (p : Person) (e : Event)",
+        "  | Causes (a b : Event)",
         "deriving DecidableEq, Repr",
         "",
         "def Fact.holds (m : Model) : Fact → Prop",
@@ -224,6 +230,8 @@ def emit_events():
         "      m.birth p ≤ m.time anchor ∧ m.time anchor < m.death p ∧",
         "      m.birth p ≤ m.time other ∧ m.time other < m.death p",
         "  | .AllowDuplicate _ _ => True",
+        "  | .Frozen p e => m.birth p ≤ m.time e ∧ m.time e < m.death p",
+        "  | .Causes a b => m.time a < m.time b",
         "",
         "def Consistent (fs : List Fact) : Prop :=",
         "  ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m",
@@ -388,7 +396,7 @@ def emit_invariants(repair_facts, dropped):
         "  | .Within a b _ _ => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Offset a b _ | .Before a b => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Age _ e _ _ => decide (Event.universe e = .earth616)",
-        "  | .Dies _ _ | .Alive _ _ | .UniqueActive _ _ _ | .AllowDuplicate _ _ => true",
+        "  | .Dies _ _ | .Alive _ _ | .UniqueActive _ _ _ | .AllowDuplicate _ _ | .Frozen _ _ | .Causes _ _ => true",
         "  | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _",
         "  | .SplitAt _ _ _ | .OnBranch _ _ | .SameBranch _ _ | .Pruned _ => true",
         "",
@@ -665,7 +673,9 @@ def emit_readme(cores, dropped):
         "",
         f"- {len(m.FACTS)} sourced facts covering canonical placements, on-screen/official relative claims,",
         "  officially acknowledged Redline Alerts, biological ages, minor-character biographies,",
-        "  and first-class branch-identity/pruning claims (Endgame/Loki).",
+        "  branch-identity/pruning claims (Endgame/Loki), and existence/absence dual-instance checks.",
+        "- Fact metadata includes `scope` (within/across/global), `rule` (data/rule/override), and `source_kind`;",
+        "  per-claim offset tolerance is supported in Python soft mode (`tolerance` / `FUZZY_OFFSETS`).",
         f"- `scripts/mcu_data.py` solves the difference constraints exactly via Bellman-Ford and enumerates",
         f"  minimal unsatisfiable subsets (MUSes): {len(cores)} distinct verified minimal cores",
         "  (bounded catalogue, not exhaustive), including a 3-fact branch-identity core for K17/D06.",
@@ -711,8 +721,10 @@ def emit_readme(cores, dropped):
         "  canonical Fall-2023 `endgame` placement.",
         "- Entailed upper/lower bounds on every event month over `repairedFacts`.",
         "- Formalise `K21` (`kingpinSuit`) and `K22` (`blipTerm`) claim constraints.",
-        "- P1-A: existence/absence (`Alive`, `UniqueActive`, `AllowDuplicate`) for dual-instance",
-        "  Steve/Loki existence findings.",
+        "- P1-A: existence/absence (`Alive`, `UniqueActive`, `AllowDuplicate`, `Frozen`) for dual-instance",
+        "  Steve/Loki findings; `UniqueActive` is alive+same-branch; `Frozen` is excluded from uniqueness.",
+        "- P1-B/C scaffolding: `Causes` constructor, prune-forward SameBranch guard in Python,",
+        "  and fact metadata (`scope`/`rule`/`source_kind`) + per-claim tolerances.",
         "- Directed `OverpowersAt a b e` relation and transitivity-violation search.",
         "",
     ]

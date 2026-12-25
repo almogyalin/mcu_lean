@@ -13,7 +13,7 @@ def earth616OnlyFact : Fact → Bool
   | .Within a b _ _ => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)
   | .Offset a b _ | .Before a b => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)
   | .Age _ e _ _ => decide (Event.universe e = .earth616)
-  | .Dies _ _ | .Alive _ _ | .UniqueActive _ _ _ | .AllowDuplicate _ _ => true
+  | .Dies _ _ | .Alive _ _ | .UniqueActive _ _ _ | .AllowDuplicate _ _ | .Frozen _ _ | .Causes _ _ => true
   | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _
   | .SplitAt _ _ _ | .OnBranch _ _ | .SameBranch _ _ | .Pruned _ => true
 

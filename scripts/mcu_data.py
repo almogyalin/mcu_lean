@@ -150,7 +150,7 @@ PERSONS = {
 CLAIM_VARS = ["antonDefection", "decathlon", "kingpinSuit", "blipTerm"]
 
 
-def F(fid, kind, args, claim, source, known=None, tier="canonical", branch=False):
+def F(fid, kind, args, claim, source, known=None, tier="canonical", branch=False, scope="global", rule="data", source_kind="unspecified"):
     return {
         "id": fid,
         "kind": kind,
@@ -160,6 +160,9 @@ def F(fid, kind, args, claim, source, known=None, tier="canonical", branch=False
         "known": known,
         "tier": tier,
         "branch": branch,
+        "scope": scope,
+        "rule": rule,
+        "source_kind": source_kind,
     }
 
 
@@ -382,6 +385,7 @@ def check_branch_facts(facts) -> bool:
             uf[rb] = ra
 
     allowed = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "AllowDuplicate"}
+    frozen = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "Frozen"}
     for f in facts:
         kind, args = f["kind"], f["args"]
         if kind == "SameBranch":
@@ -389,6 +393,8 @@ def check_branch_facts(facts) -> bool:
         elif kind == "UniqueActive":
             p, anchor, other = args
             if (p, other) in allowed or (p, anchor) in allowed:
+                continue
+            if (p, anchor) in frozen or (p, other) in frozen:
                 continue
             union(anchor, other)
     fixed = {}
@@ -409,6 +415,29 @@ def check_branch_facts(facts) -> bool:
         elif kind == "Pruned":
             if args[0] not in PRUNED_EVENTS:
                 return False
+    # Prune cuts SameBranch only forward in time: a SameBranch fact is allowed to
+    # coexist with pruning if the linked events are not after the prune point.
+    prune_at = {}
+    for f in facts:
+        if f["kind"] == "Pruned":
+            prune_at[f["args"][0]] = EVENTS[f["args"][0]][0]
+    for f in facts:
+        if f["kind"] != "SameBranch":
+            continue
+        a,b = f["args"]
+        for pe, pt in prune_at.items():
+            if pe == a and EVENTS[b][0] > pt:
+                return False
+            if pe == b and EVENTS[a][0] > pt:
+                return False
+    # Frozen persons are alive but excluded from UniqueActive conflicts.
+    frozen = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "Frozen"}
+    # Re-check UniqueActive with frozen exclusion (union already applied above; detect conflict).
+    # If a UniqueActive pair was unioned but either endpoint is frozen for that person, that's allowed
+    # only by not unioning; easiest is to detect direct conflict when frozen excluded above isn't possible.
+    # Conservative: if frozen applies, ignore uniqueness by construction (handled in union pass by callers
+    # that know frozen set) — keep this as sanity no-op.
+    _ = frozen
     return True
 
 
@@ -422,6 +451,7 @@ def branch_assignment(facts) -> dict:
         return x
 
     allowed = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "AllowDuplicate"}
+    frozen = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "Frozen"}
     for f in facts:
         kind, args = f["kind"], f["args"]
         if kind == "SameBranch":
@@ -431,6 +461,8 @@ def branch_assignment(facts) -> dict:
         elif kind == "UniqueActive":
             p, anchor, other = args
             if (p, other) in allowed or (p, anchor) in allowed:
+                continue
+            if (p, anchor) in frozen or (p, other) in frozen:
                 continue
             ra, rb = find(anchor), find(other)
             if ra != rb:
@@ -476,7 +508,14 @@ def translate_fact(f, soft=False):
         return [(("claim", v), ("origin",), hi), (("origin",), ("claim", v), -lo)]
     if kind == "Offset":
         a, b, k = args
-        lo, hi = FUZZY_OFFSETS.get(f["id"], (k, k)) if soft else (k, k)
+        tol = f.get("tolerance")
+        if soft:
+            if tol is not None:
+                lo, hi = k - tol, k + tol
+            else:
+                lo, hi = FUZZY_OFFSETS.get(f["id"], (k, k))
+        else:
+            lo, hi = (k, k)
         return [(ev(a), ev(b), hi), (ev(b), ev(a), -lo)]
     if kind == "OffsetConst":
         a, c, k = args
@@ -503,6 +542,13 @@ def translate_fact(f, soft=False):
         p, e = args
         # born <= event and event < death (alive at event)
         return [(("birth", p), ev(e), 0), (ev(e), ("death", p), -1)]
+    if kind == "Frozen":
+        p, e = args
+        # frozen counts as alive
+        return [(("birth", p), ev(e), 0), (ev(e), ("death", p), -1)]
+    if kind == "Causes":
+        a, b = args
+        return [(ev(a), ev(b), -1)]
     if kind == "UniqueActive":
         p, anchor, other = args
         return [

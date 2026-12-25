@@ -681,6 +681,8 @@ inductive Fact where
   | Alive (p : Person) (e : Event)
   | UniqueActive (p : Person) (anchor other : Event)
   | AllowDuplicate (p : Person) (e : Event)
+  | Frozen (p : Person) (e : Event)
+  | Causes (a b : Event)
 deriving DecidableEq, Repr
 
 def Fact.holds (m : Model) : Fact → Prop
@@ -707,6 +709,8 @@ def Fact.holds (m : Model) : Fact → Prop
       m.birth p ≤ m.time anchor ∧ m.time anchor < m.death p ∧
       m.birth p ≤ m.time other ∧ m.time other < m.death p
   | .AllowDuplicate _ _ => True
+  | .Frozen p e => m.birth p ≤ m.time e ∧ m.time e < m.death p
+  | .Causes a b => m.time a < m.time b
 
 def Consistent (fs : List Fact) : Prop :=
   ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m

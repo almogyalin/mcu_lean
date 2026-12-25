@@ -272,4 +272,49 @@ theorem repair_maximal_R_wanda1988 : ¬ Consistent (repairedFacts ++ [(Fact.Born
   simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch, branchCode, Event.pruned, repairedFacts, List.mem_cons] at h
   omega
 
+theorem repaired_event_bounds : repairInvariant (fun m =>
+      (24322 ≤ m.time .agathaAllAlong ∧ m.time .agathaAllAlong ≤ 24324) ∧
+      (24189 ≤ m.time .ageOfUltron ∧ m.time .ageOfUltron ≤ 24192) ∧
+      (24225 ≤ m.time .antManWasp ∧ m.time .antManWasp ≤ 24228) ∧
+      (24153 ≤ m.time .avengers ∧ m.time .avengers ≤ 24156) ∧
+      (24322 ≤ m.time .bornAgainS1 ∧ m.time .bornAgainS1 ≤ 24324) ∧
+      (24310 ≤ m.time .bornAgainS1Prologue ∧ m.time .bornAgainS1Prologue ≤ 24312) ∧
+      (24328 ≤ m.time .bornAgainS2 ∧ m.time .bornAgainS2 ≤ 24330) ∧
+      (24346 ≤ m.time .brandNewDay ∧ m.time .brandNewDay ≤ 24347) ∧
+      (24323 ≤ m.time .braveNewWorld ∧ m.time .braveNewWorld ≤ 24323) ∧
+      (23329 ≤ m.time .buckyFall ∧ m.time .buckyFall ≤ 23340) ∧
+      (23941 ≤ m.time .captainMarvel ∧ m.time .captainMarvel ≤ 23952) ∧
+      (24201 ≤ m.time .civilWar ∧ m.time .civilWar ≤ 24204) ∧
+      (24226 ≤ m.time .daredevilS3 ∧ m.time .daredevilS3 ≤ 24228) ∧
+      (24165 ≤ m.time .darkWorld ∧ m.time .darkWorld ≤ 24168) ∧
+      (24347 ≤ m.time .doomsday ∧ m.time .doomsday ≤ 24348) ∧
+      (24305 ≤ m.time .echo ∧ m.time .echo ≤ 24305) ∧
+      (24288 ≤ m.time .endgame ∧ m.time .endgame ≤ 24288) ∧
+      (24296 ≤ m.time .farFromHome ∧ m.time .farFromHome ≤ 24296) ∧
+      (24294 ≤ m.time .fatws ∧ m.time .fatws ≤ 24294) ∧
+      (24300 ≤ m.time .hawkeye ∧ m.time .hawkeye ≤ 24300) ∧
+      (24213 ≤ m.time .homecoming ∧ m.time .homecoming ≤ 24219) ∧
+      (23904 ≤ m.time .howardMariaDeath ∧ m.time .howardMariaDeath ≤ 23904) ∧
+      (24131 ≤ m.time .incredibleHulk ∧ m.time .incredibleHulk ≤ 24131) ∧
+      (24225 ≤ m.time .infinityWar ∧ m.time .infinityWar ≤ 24228) ∧
+      (24127 ≤ m.time .ironMan ∧ m.time .ironMan ≤ 24132) ∧
+      (24133 ≤ m.time .ironMan2 ∧ m.time .ironMan2 ≤ 24138) ∧
+      (24159 ≤ m.time .ironMan3 ∧ m.time .ironMan3 ≤ 24162) ∧
+      (24307 ≤ m.time .ironheart ∧ m.time .ironheart ≤ 24312) ∧
+      (24298 ≤ m.time .noWayHome ∧ m.time .noWayHome ≤ 24299) ∧
+      (24313 ≤ m.time .quantumania ∧ m.time .quantumania ≤ 24324) ∧
+      (24213 ≤ m.time .ragnarok ∧ m.time .ragnarok ≤ 24216) ∧
+      (24301 ≤ m.time .secretInvasion ∧ m.time .secretInvasion ≤ 24312) ∧
+      (24225 ≤ m.time .snap ∧ m.time .snap ≤ 24228) ∧
+      (24131 ≤ m.time .sternsCapture ∧ m.time .sternsCapture ≤ 24131) ∧
+      (24333 ≤ m.time .thunderbolts ∧ m.time .thunderbolts ≤ 24334) ∧
+      (24288 ≤ m.time .unSnap ∧ m.time .unSnap ≤ 24288) ∧
+      (24340 ≤ m.time .visionQuest ∧ m.time .visionQuest ≤ 24342) ∧
+      (24301 ≤ m.time .wakandaForever ∧ m.time .wakandaForever ≤ 24306) ∧
+      (24286 ≤ m.time .wandaVision ∧ m.time .wandaVision ≤ 24288) ∧
+      (24177 ≤ m.time .winterSoldier ∧ m.time .winterSoldier ≤ 24180)) := by
+  intro m hblip h
+  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch, branchCode, Event.pruned, repairedFacts, List.mem_cons] at h ⊢
+  omega
+
 end Mcu

@@ -642,6 +642,44 @@ def solve(facts, soft=False):
     return False, None
 
 
+def entailed_event_bounds(facts, soft=False):
+    ok, _ = solve(facts, soft)
+    if not ok:
+        return None
+    all_facts = with_background(facts)
+    cons = translate_facts(all_facts, soft)
+    blip_val = next(f["args"][0] for f in all_facts if f["kind"] == "Blip")
+    cons.append((("blip",), ("origin",), blip_val))
+    cons.append((("origin",), ("blip",), -blip_val))
+    cons.extend(age_interval_cons(all_facts, blip_val))
+    nodes = {("origin",)} | {("event", e) for e in EVENTS}
+    for i, j, c in cons:
+        nodes.add(i)
+        nodes.add(j)
+    inf = 10 ** 9
+
+    def shortest(edges):
+        d = {v: inf for v in nodes}
+        d[("origin",)] = 0
+        for _ in range(len(nodes)):
+            updated = False
+            for a, b, w in edges:
+                if d[a] < inf and d[b] > d[a] + w:
+                    d[b] = d[a] + w
+                    updated = True
+            if not updated:
+                return d
+        return None
+
+    up = shortest([(j, i, c) for i, j, c in cons])
+    lo = shortest([(i, j, c) for i, j, c in cons])
+    return {
+        e: (-lo[("event", e)], up[("event", e)])
+        for e in EVENTS
+        if lo[("event", e)] < inf and up[("event", e)] < inf
+    }
+
+
 def check_model(facts, model, soft=False):
     def val(v):
         return model.get(v, 0)

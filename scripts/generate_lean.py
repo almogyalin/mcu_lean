@@ -390,7 +390,7 @@ def core_tags(core):
     return sorted(tags)
 
 
-def emit_invariants(repair_facts, dropped):
+def emit_invariants(repair_facts, dropped, bounds):
     lines = [
         "import Mcu.Canon",
         "import Mcu.Consistency",
@@ -513,7 +513,22 @@ def emit_invariants(repair_facts, dropped):
             "  omega",
             "",
         ]
-    lines += ["end Mcu", ""]
+    bound_clauses = " ∧\n      ".join(
+        f"({lo} ≤ m.time .{e} ∧ m.time .{e} ≤ {hi})"
+        for e, (lo, hi) in sorted(bounds.items())
+    )
+    lines += [
+        f"theorem repaired_event_bounds : repairInvariant (fun m =>",
+        "      " + bound_clauses + ") := by",
+        "  intro m hblip h",
+        "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch"
+        + branch_simp_extra(repair_facts)
+        + ", repairedFacts, List.mem_cons] at h ⊢",
+        "  omega",
+        "",
+        "end Mcu",
+        "",
+    ]
     (LEAN / "Invariants.lean").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -540,7 +555,7 @@ def emit_issues(cores):
     (LEAN / "KnownIssues.lean").write_text("\n".join(lines), encoding="utf-8")
 
 
-def emit_analysis(cores, dropped):
+def emit_analysis(cores, dropped, bounds):
     lines = [
         "MCU Lean continuity analysis (Lean 4.35.0, no external dependencies)",
         "=" * 72,
@@ -634,15 +649,27 @@ def emit_analysis(cores, dropped):
         "  - repaired_entails_ironMan2_at_least_6_months_after_ironMan",
         "  - post_secretInvasion_2025, post_braveNewWorld_before_august_2026",
         "  - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts",
+        "  - repaired_event_bounds: entailed lower/upper month bounds on all",
+        f"    {len(bounds)} timing-constrained events over repairedFacts",
         f"  - repair_maximal_<id> for every dropped fact ({len(dropped)} maximality theorems)",
         "Proposed next checks (P1-A and beyond):",
-        "  - Link snap to infinityWar and unSnap to the Blip-end scene; check 5-year Blip",
-        "    against the canonical Fall-2023 Endgame placement.",
-        "  - Entailed upper/lower bounds on every event month from repairedFacts.",
         "  - Conditional postconditions for K02/K03/K04/K09/K12/K15 core subsets.",
         "  - Formalise K21 (kingpinSuit) and K22 (blipTerm) claim-variable constraints.",
          "  - Minimum-drop characterization done; check uniqueness of minimum hitting sets.",
 
+        "",
+        "ENTAILED EVENT-MONTH BOUNDS OVER repairedFacts (Mcu/Invariants.lean)",
+        "-" * 72,
+        f"{len(bounds)} of {len(m.EVENTS)} events have finite entailed bounds;",
+        "the remaining events are timing-unconstrained by repairedFacts.",
+        f"{'event':<28} {'lower':>8} {'upper':>8} {'canonical':>10}  in-range",
+    ]
+    for e, (lo, hi) in sorted(bounds.items(), key=lambda kv: kv[1][0]):
+        cm = m.EVENTS[e][0]
+        lines.append(
+            f"{e:<28} {lo:>8} {hi:>8} {cm:>10}  {'yes' if lo <= cm <= hi else 'NO'}"
+        )
+    lines += [
         "",
         "SOURCES",
         "-" * 72,
@@ -731,7 +758,7 @@ def emit_readme(cores, dropped):
         f"| `Mcu/Invariants.lean` | `{len(dropped)}` `repair_maximal_<id>` theorems (adding any dropped fact to `repairedFacts` is inconsistent) |",
         "| `Mcu/Invariants.lean` | `blip_about_five_years`, `snap_at_infinityWar_and_blipEnd_at_endgame`, `endgame_fall2023_compatible_with_blip`, `d01_peter_birth_month`, `d01_peter_biological_age_noWayHome_is_18`, `d01_entails_not_age16_ffh`, `d01_entails_not_age17_nwh`, `repaired_entails_ironMan2_at_least_6_months_after_ironMan` |",
         "| `Mcu/Invariants.lean` | Conditional postconditions `post_secretInvasion_2025` (30-year clock ⇒ ≤ 2025-12, not 2026) and `post_braveNewWorld_before_august_2026` (`+2yr` ⇒ ≤ 2026-07) |",
-        "| `Mcu/Invariants.lean` | `repairedFacts_are_earth616_only`, `every_minimal_core_has_at_least_two_facts`, and the `Entails`/`repairInvariant` framework |",
+        "| `Mcu/Invariants.lean` | `repairedFacts_are_earth616_only`, `every_minimal_core_has_at_least_two_facts`, `repaired_event_bounds`, and the `Entails`/`repairInvariant` framework |",
         "",
         "## Scope and honest caveats",
         "",
@@ -759,7 +786,6 @@ def emit_readme(cores, dropped):
         "",
         "## Next checks",
         "",
-        "- Entailed upper/lower bounds on every event month over `repairedFacts`.",
         "- Formalise `K21` (`kingpinSuit`) and `K22` (`blipTerm`) claim constraints.",
         "- Directed `OverpowersAt a b e` relation and transitivity-violation search.",
         "- Lean/Python parity for `Frozen` exclusion, prune-forward `SameBranch`, and `Causes` causal-loop detection.",
@@ -801,8 +827,9 @@ def main():
     emit_contradictions(cores)
     emit_consistency(repair_facts, repair_model)
     emit_issues(cores)
-    emit_invariants(repair_facts, dropped)
-    emit_analysis(cores, dropped)
+    bounds = m.entailed_event_bounds(repair_facts)
+    emit_invariants(repair_facts, dropped, bounds)
+    emit_analysis(cores, dropped, bounds)
     emit_readme(cores, dropped)
     print(f"Generated Lean project: {len(cores)} cores, {len(repair_facts)} repaired facts")
     print("Dropped from repaired model:", ", ".join(dropped))

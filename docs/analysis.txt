@@ -1104,14 +1104,59 @@ Implemented:
   - repaired_entails_ironMan2_at_least_6_months_after_ironMan
   - post_secretInvasion_2025, post_braveNewWorld_before_august_2026
   - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts
+  - repaired_event_bounds: entailed lower/upper month bounds on all
+    40 timing-constrained events over repairedFacts
   - repair_maximal_<id> for every dropped fact (21 maximality theorems)
 Proposed next checks (P1-A and beyond):
-  - Link snap to infinityWar and unSnap to the Blip-end scene; check 5-year Blip
-    against the canonical Fall-2023 Endgame placement.
-  - Entailed upper/lower bounds on every event month from repairedFacts.
   - Conditional postconditions for K02/K03/K04/K09/K12/K15 core subsets.
   - Formalise K21 (kingpinSuit) and K22 (blipTerm) claim-variable constraints.
   - Minimum-drop characterization done; check uniqueness of minimum hitting sets.
+
+ENTAILED EVENT-MONTH BOUNDS OVER repairedFacts (Mcu/Invariants.lean)
+------------------------------------------------------------------------
+40 of 88 events have finite entailed bounds;
+the remaining events are timing-unconstrained by repairedFacts.
+event                           lower    upper  canonical  in-range
+buckyFall                       23329    23340      23334  yes
+howardMariaDeath                23904    23904      23904  yes
+captainMarvel                   23941    23952      23947  yes
+ironMan                         24127    24132      24100  NO
+incredibleHulk                  24131    24131      24124  NO
+sternsCapture                   24131    24131      24124  NO
+ironMan2                        24133    24138      24124  NO
+avengers                        24153    24156      24149  NO
+ironMan3                        24159    24162      24168  NO
+darkWorld                       24165    24168      24166  yes
+winterSoldier                   24177    24180      24172  NO
+ageOfUltron                     24189    24192      24184  NO
+civilWar                        24201    24204      24196  NO
+homecoming                      24213    24219      24202  NO
+ragnarok                        24213    24216      24214  yes
+antManWasp                      24225    24228      24220  NO
+infinityWar                     24225    24228      24221  NO
+snap                            24225    24228      24221  NO
+daredevilS3                     24226    24228      24226  yes
+wandaVision                     24286    24288      24287  yes
+endgame                         24288    24288      24286  NO
+unSnap                          24288    24288      24286  NO
+fatws                           24294    24294      24293  NO
+farFromHome                     24296    24296      24295  NO
+noWayHome                       24298    24299      24299  yes
+hawkeye                         24300    24300      24300  yes
+wakandaForever                  24301    24306      24304  yes
+secretInvasion                  24301    24312      24318  NO
+echo                            24305    24305      24305  yes
+ironheart                       24307    24312      24310  yes
+bornAgainS1Prologue             24310    24312      24312  yes
+quantumania                     24313    24324      24315  yes
+agathaAllAlong                  24322    24324      24322  yes
+bornAgainS1                     24322    24324      24325  NO
+braveNewWorld                   24323    24323      24326  NO
+bornAgainS2                     24328    24330      24331  NO
+thunderbolts                    24333    24334      24332  NO
+visionQuest                     24340    24342      24341  yes
+brandNewDay                     24346    24347      24347  yes
+doomsday                        24347    24348      24348  yes
 
 SOURCES
 ------------------------------------------------------------------------

@@ -56,7 +56,7 @@ every Lean module, `README.md`, and `docs/analysis.txt`.
 | `Mcu/Invariants.lean` | `21` `repair_maximal_<id>` theorems (adding any dropped fact to `repairedFacts` is inconsistent) |
 | `Mcu/Invariants.lean` | `blip_about_five_years`, `snap_at_infinityWar_and_blipEnd_at_endgame`, `endgame_fall2023_compatible_with_blip`, `d01_peter_birth_month`, `d01_peter_biological_age_noWayHome_is_18`, `d01_entails_not_age16_ffh`, `d01_entails_not_age17_nwh`, `repaired_entails_ironMan2_at_least_6_months_after_ironMan` |
 | `Mcu/Invariants.lean` | Conditional postconditions `post_secretInvasion_2025` (30-year clock ⇒ ≤ 2025-12, not 2026) and `post_braveNewWorld_before_august_2026` (`+2yr` ⇒ ≤ 2026-07) |
-| `Mcu/Invariants.lean` | `repairedFacts_are_earth616_only`, `every_minimal_core_has_at_least_two_facts`, and the `Entails`/`repairInvariant` framework |
+| `Mcu/Invariants.lean` | `repairedFacts_are_earth616_only`, `every_minimal_core_has_at_least_two_facts`, `repaired_event_bounds`, and the `Entails`/`repairInvariant` framework |
 
 ## Scope and honest caveats
 
@@ -84,7 +84,6 @@ every Lean module, `README.md`, and `docs/analysis.txt`.
 
 ## Next checks
 
-- Entailed upper/lower bounds on every event month over `repairedFacts`.
 - Formalise `K21` (`kingpinSuit`) and `K22` (`blipTerm`) claim constraints.
 - Directed `OverpowersAt a b e` relation and transitivity-violation search.
 - Lean/Python parity for `Frozen` exclusion, prune-forward `SameBranch`, and `Causes` causal-loop detection.

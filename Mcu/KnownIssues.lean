@@ -43,7 +43,9 @@ def derivedIssues : List (String × String × String) := [
 ]
 
 def coreReport : List (List String × List String) := [
+  (["B_steveOnBranch", "B_oldSteveOn616", "E_steveOnly616Bench"], ["K17"]),
   (["B_steveOnBranch", "B_oldSteveOn616", "B_sameSteve"], ["K17"]),
+  (["B_lokiEscape", "B_steveSplit", "E_lokiOnly616Avengers"], ["K17"]),
   (["K25_sterns16yr", "K25_furyBigWeek2012", "K25_rossElectionNov2026"], ["K25"]),
   (["R_thor1500", "R_thor595", "R_thor1500eq"], ["K11"]),
   (["R_wanda1989", "R_wanda1988"], ["K12"]),
@@ -106,6 +108,7 @@ def coreReport : List (List String × List String) := [
   (["C_civilWar8IronMan", "R_tonyBirth", "R_tony21Takeover", "R_aaronDOB", "R_aaronAge33", "P_age14CW", "P_age15HC"], ["K02", "K09", "K15"]),
   (["C_civilWar8IronMan", "R_tonyBirth", "R_tony21Takeover", "P_peterBirth", "P_age14CW"], ["K02", "K15"]),
   (["R_hulkEmail2008", "K25_captureAtHulk", "K25_furyBigWeek2012"], ["K04", "K25"]),
+  (["B_lokiSplit", "B_lokiEscape", "E_lokiOnly616Avengers"], ["K17"]),
 ]
 
 end Mcu

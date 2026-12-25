@@ -404,6 +404,9 @@ inductive Person where
   | thor595
   | billyKaplan
   | billyHex
+  | steve
+  | loki
+  | gamora
 deriving DecidableEq, Repr
 
 inductive Claim where
@@ -511,6 +514,21 @@ structure Model where
   b_thor595 : Int
   b_billyKaplan : Int
   b_billyHex : Int
+  b_steve : Int
+  b_loki : Int
+  b_gamora : Int
+  d_tony : Int
+  d_peter : Int
+  d_wanda : Int
+  d_monica : Int
+  d_aaronDavis : Int
+  d_thor1500 : Int
+  d_thor595 : Int
+  d_billyKaplan : Int
+  d_billyHex : Int
+  d_steve : Int
+  d_loki : Int
+  d_gamora : Int
   c_antonDefection : Int
   c_decathlon : Int
   c_kingpinSuit : Int
@@ -618,6 +636,23 @@ def Model.birth (m : Model) : Person → Int
   | .thor595 => m.b_thor595
   | .billyKaplan => m.b_billyKaplan
   | .billyHex => m.b_billyHex
+  | .steve => m.b_steve
+  | .loki => m.b_loki
+  | .gamora => m.b_gamora
+
+def Model.death (m : Model) : Person → Int
+  | .tony => m.d_tony
+  | .peter => m.d_peter
+  | .wanda => m.d_wanda
+  | .monica => m.d_monica
+  | .aaronDavis => m.d_aaronDavis
+  | .thor1500 => m.d_thor1500
+  | .thor595 => m.d_thor595
+  | .billyKaplan => m.d_billyKaplan
+  | .billyHex => m.d_billyHex
+  | .steve => m.d_steve
+  | .loki => m.d_loki
+  | .gamora => m.d_gamora
 
 def Model.claim (m : Model) : Claim → Int
   | .antonDefection => m.c_antonDefection
@@ -642,6 +677,10 @@ inductive Fact where
   | OnBranch (e : Event) (b : Branch)
   | SameBranch (a b : Event)
   | Pruned (e : Event)
+  | Dies (p : Person) (e : Event)
+  | Alive (p : Person) (e : Event)
+  | UniqueActive (p : Person) (anchor other : Event)
+  | AllowDuplicate (p : Person) (e : Event)
 deriving DecidableEq, Repr
 
 def Fact.holds (m : Model) : Fact → Prop
@@ -661,6 +700,10 @@ def Fact.holds (m : Model) : Fact → Prop
   | .OnBranch e b => m.branch e = branchCode b
   | .SameBranch a b => m.branch a = m.branch b
   | .Pruned e => decide (Event.pruned e = true)
+  | .Dies p e => m.death p = m.time e
+  | .Alive p e => m.birth p ≤ m.time e ∧ m.time e < m.death p
+  | .UniqueActive _ anchor other => m.branch anchor = m.branch other
+  | .AllowDuplicate _ _ => True
 
 def Consistent (fs : List Fact) : Prop :=
   ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m

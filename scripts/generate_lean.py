@@ -20,6 +20,7 @@ def fields():
     return (
         [f"t_{e}" for e in m.EVENTS]
         + [f"b_{p}" for p in m.PERSONS]
+        + [f"d_{p}" for p in m.PERSONS]
         + [f"c_{c}" for c in m.CLAIM_VARS]
         + ["blip"]
         + ["branch"]
@@ -29,35 +30,43 @@ def fields():
 def fact_term(f) -> str:
     k, a = f["kind"], f["args"]
     if k == "At":
-        return f".At .{a[0]} {a[1]}"
+        return f"(Fact.At .{a[0]} ({a[1]}))"
     if k == "Year":
-        return f".Year .{a[0]} {a[1]}"
+        return f"(Fact.Year .{a[0]} ({a[1]}))"
     if k == "Range":
-        return f".Range .{a[0]} {a[1]} {a[2]}"
+        return f"(Fact.Range .{a[0]} ({a[1]}) ({a[2]}))"
     if k == "Claim":
-        return f".Claim .{a[0]} {a[1]} {a[2]}"
+        return f"(Fact.Claim .{a[0]} ({a[1]}) ({a[2]}))"
     if k == "Offset":
-        return f".Offset .{a[0]} .{a[1]} {a[2]}"
+        return f"(Fact.Offset .{a[0]} .{a[1]} ({a[2]}))"
     if k == "OffsetConst":
-        return f".OffsetConst .{a[0]} {a[1]} {a[2]}"
+        return f"(Fact.OffsetConst .{a[0]} ({a[1]}) ({a[2]}))"
     if k == "Before":
-        return f".Before .{a[0]} .{a[1]}"
+        return f"(Fact.Before .{a[0]} .{a[1]})"
     if k == "Born":
-        return f".Born .{a[0]} {a[1]}"
+        return f"(Fact.Born .{a[0]} ({a[1]}))"
     if k == "Blip":
-        return f".Blip {a[0]}"
+        return f"(Fact.Blip ({a[0]}))"
     if k == "Same":
-        return f".Same .{a[0]} .{a[1]}"
+        return f"(Fact.Same .{a[0]} .{a[1]})"
     if k == "Age":
-        return f".Age .{a[0]} .{a[1]} {a[2]} {'true' if a[3] else 'false'}"
+        return f"(Fact.Age .{a[0]} .{a[1]} {a[2]} {'true' if a[3] else 'false'})"
     if k == "SplitAt":
-        return f".SplitAt .{a[0]} .{a[1]} .{a[2]}"
+        return f"(Fact.SplitAt .{a[0]} .{a[1]} .{a[2]})"
     if k == "OnBranch":
-        return f".OnBranch .{a[0]} .{a[1]}"
+        return f"(Fact.OnBranch .{a[0]} .{a[1]})"
     if k == "SameBranch":
-        return f".SameBranch .{a[0]} .{a[1]}"
+        return f"(Fact.SameBranch .{a[0]} .{a[1]})"
     if k == "Pruned":
-        return f".Pruned .{a[0]}"
+        return f"(Fact.Pruned .{a[0]})"
+    if k == "Dies":
+        return f"(Fact.Dies .{a[0]} .{a[1]})"
+    if k == "Alive":
+        return f"(Fact.Alive .{a[0]} .{a[1]})"
+    if k == "UniqueActive":
+        return f"(Fact.UniqueActive .{a[0]} .{a[1]} .{a[2]})"
+    if k == "AllowDuplicate":
+        return f"(Fact.AllowDuplicate .{a[0]} .{a[1]})"
     raise ValueError(k)
 
 
@@ -99,6 +108,8 @@ def model_term(model, branch_map=None) -> str:
         parts.append(f"t_{e} := {val(('event', e), cm)}")
     for p, (cb, _, _) in m.PERSONS.items():
         parts.append(f"b_{p} := {val(('birth', p), cb)}")
+    for p, (cb, _, _) in m.PERSONS.items():
+        parts.append(f"d_{p} := {val(('death', p), cb + 120000)}")
     for c in m.CLAIM_VARS:
         parts.append(f"c_{c} := {val(('claim', c), 0)}")
     parts.append(f"blip := {val(('blip',), 60)}")
@@ -160,6 +171,9 @@ def emit_events():
         "def Model.birth (m : Model) : Person → Int",
         *[f"  | .{p} => m.b_{p}" for p in m.PERSONS],
         "",
+        "def Model.death (m : Model) : Person → Int",
+        *[f"  | .{p} => m.d_{p}" for p in m.PERSONS],
+        "",
         "def Model.claim (m : Model) : Claim → Int",
         *[f"  | .{c} => m.c_{c}" for c in m.CLAIM_VARS],
         "",
@@ -180,6 +194,10 @@ def emit_events():
         "  | OnBranch (e : Event) (b : Branch)",
         "  | SameBranch (a b : Event)",
         "  | Pruned (e : Event)",
+        "  | Dies (p : Person) (e : Event)",
+        "  | Alive (p : Person) (e : Event)",
+        "  | UniqueActive (p : Person) (anchor other : Event)",
+        "  | AllowDuplicate (p : Person) (e : Event)",
         "deriving DecidableEq, Repr",
         "",
         "def Fact.holds (m : Model) : Fact → Prop",
@@ -199,6 +217,10 @@ def emit_events():
         "  | .OnBranch e b => m.branch e = branchCode b",
         "  | .SameBranch a b => m.branch a = m.branch b",
         "  | .Pruned e => decide (Event.pruned e = true)",
+        "  | .Dies p e => m.death p = m.time e",
+        "  | .Alive p e => m.birth p ≤ m.time e ∧ m.time e < m.death p",
+        "  | .UniqueActive _ anchor other => m.branch anchor = m.branch other",
+        "  | .AllowDuplicate _ _ => True",
         "",
         "def Consistent (fs : List Fact) : Prop :=",
         "  ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m",
@@ -287,7 +309,7 @@ def emit_contradictions(cores):
             "  rintro ⟨m, hblip, h⟩",
             "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
             "  simp at hblip",
-            "  simp [Fact.holds, Model.time, Model.birth, Model.claim" + branch_simp_extra(core) + ", List.mem_cons] at h",
+            "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim" + branch_simp_extra(core) + ", List.mem_cons] at h",
             "  omega",
             "",
         ]
@@ -298,7 +320,7 @@ def emit_contradictions(cores):
             lines += [
                 f"theorem minimal_{idx:03d}_{j:02d} : Consistent {list_term(subset)} := by",
                 "  refine ⟨" + model_term(model, m.branch_assignment(subset)) + ", rfl, ?_⟩",
-                "  simp [Fact.holds, Model.time, Model.birth, Model.claim"
+                "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim"
                 + branch_simp_extra(subset, register_branch_map(m.branch_assignment(subset)))
                 + ", List.mem_cons]",
                 "",
@@ -315,7 +337,7 @@ def emit_consistency(repair_facts, repair_model):
         "",
         "theorem repaired_consistent : Consistent repairedFacts := by",
         "  refine ⟨canonicalModel, rfl, ?_⟩",
-        "  simp [Fact.holds, Model.time, Model.birth, Model.claim"
+        "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim"
         + branch_simp_extra(repair_facts, register_branch_map(m.branch_assignment(repair_facts)))
         + ", repairedFacts, canonicalModel, List.mem_cons]",
         "",
@@ -323,7 +345,7 @@ def emit_consistency(repair_facts, repair_model):
         "  rintro ⟨m, hblip, h⟩",
         "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
         "  simp at hblip",
-        "  simp [allFacts, facts, background, Fact.holds, Model.time, Model.birth, Model.claim, List.mem_cons] at h",
+        "  simp [allFacts, facts, background, Fact.holds, Model.time, Model.birth, Model.death, Model.claim, List.mem_cons] at h",
         "  omega",
         "",
         "end Mcu",
@@ -363,6 +385,7 @@ def emit_invariants(repair_facts, dropped):
         "  | .Within a b _ _ => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Offset a b _ | .Before a b => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Age _ e _ _ => decide (Event.universe e = .earth616)",
+        "  | .Dies _ _ | .Alive _ _ | .UniqueActive _ _ _ | .AllowDuplicate _ _ => true",
         "  | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _",
         "  | .SplitAt _ _ _ | .OnBranch _ _ | .SameBranch _ _ | .Pruned _ => true",
         "",
@@ -438,7 +461,7 @@ def emit_invariants(repair_facts, dropped):
             "  rintro ⟨m, hblip, h⟩",
             "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
             "  simp at hblip",
-            "  simp [Fact.holds, Model.time, Model.birth, Model.claim"
+            "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim"
             + branch_simp_extra(repair_facts + [f])
             + ", repairedFacts, List.mem_cons] at h",
             "  omega",

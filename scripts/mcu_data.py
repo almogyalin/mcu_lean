@@ -142,6 +142,9 @@ PERSONS = {
     "thor595": (month(595, 1), "Thor, if an infant c. 595 CE", "Official Timeline redline (Miss Minutes)"),
     "billyKaplan": (month(2010, 6), "William 'Billy' Kaplan (13 at WandaVision, 16 in Agatha)", "Agatha All Along ep. 6"),
     "billyHex": (month(2013, 6), "Billy Maximoff (hex construct, age 10 in WandaVision)", "WandaVision: aged to 10 by the Hex"),
+    "steve": (month(1918, 7), "Steve Rogers (July 4, 1918)", "Captain America: The First Avenger; MCU Wiki"),
+    "loki": (month(-965, 1), "Loki Laufeyson (main-timeline identity, c. 965 BCE)", "Thor; MCU Wiki"),
+    "gamora": (month(1978, 1), "Gamora (main-timeline identity)", "MCU Wiki; Infinity War / Guardians"),
 }
 
 CLAIM_VARS = ["antonDefection", "decathlon", "kingpinSuit", "blipTerm"]
@@ -324,6 +327,15 @@ FACTS = [
     F("B_steveOnBranch", "OnBranch", ["steveStays1948", "steveBranch"], "Steve's 1948 life with Peggy occurs on steveBranch", "Russo brothers (EW / THR / Collider)", "K17", "dialogue", True),
     F("B_oldSteveOn616", "OnBranch", ["oldSteveBench", "earth616"], "Old Steve hands the shield to Sam in the 2023 Earth-616 present", "Avengers: Endgame", "K17", "canonical", True),
     F("B_sameSteve", "SameBranch", ["steveStays1948", "oldSteveBench"], "The old Steve on the bench is the same Steve who stayed with Peggy", "Avengers: Endgame; Russo brothers (Collider)", "K17", "dialogue", True),
+
+    # --- P1-A: existence / absence / dual-instance (K17) ---
+    F("E_steveBorn", "Born", ["steve", month(1918, 7)], "Steve Rogers born July 4, 1918", "Captain America: The First Avenger; MCU Wiki", "K24"),
+    F("E_lokiBorn", "Born", ["loki", month(-965, 1)], "Loki born c. 965 BCE (main-timeline identity)", "Thor; MCU Wiki", "K24"),
+    F("E_steveOnBench2023", "Alive", ["steve", "oldSteveBench"], "Steve Rogers is alive on the 2023 bench (old Steve)", "Avengers: Endgame", "K17", True),
+    F("E_steveStayed1948", "Alive", ["steve", "steveStays1948"], "Steve Rogers is alive living with Peggy in 1948 (branch timeline)", "Avengers: Endgame; Russo brothers", "K17", True),
+    F("E_steveOnly616Bench", "UniqueActive", ["steve", "oldSteveBench", "steveStays1948"], "Only one active Steve Rogers instance: the 1948 Steve must be on the same branch as the 2023 bench Steve", "Endgame; MCU identity ruling", "K17", True),
+    F("E_lokiEscapes2012", "Alive", ["loki", "loki2012Escape"], "Loki is alive escaping New York in 2012 (variant line)", "Avengers: Endgame; Loki S1", "K17", True),
+    F("E_lokiOnly616Avengers", "UniqueActive", ["loki", "avengers", "loki2012Escape"], "Only one active Loki instance: the escaping 2012 Loki must be on the same branch as the Avengers anchor", "The Avengers; identity ruling", "K17", True),
 ]
 
 
@@ -351,6 +363,10 @@ FUZZY_OFFSETS = {
 }
 
 
+def check_existence_facts(facts) -> bool:
+    return check_branch_facts(facts)
+
+
 def check_branch_facts(facts) -> bool:
     uf = {e: e for e in EVENTS}
 
@@ -365,9 +381,16 @@ def check_branch_facts(facts) -> bool:
         if ra != rb:
             uf[rb] = ra
 
+    allowed = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "AllowDuplicate"}
     for f in facts:
-        if f["kind"] == "SameBranch":
-            union(f["args"][0], f["args"][1])
+        kind, args = f["kind"], f["args"]
+        if kind == "SameBranch":
+            union(args[0], args[1])
+        elif kind == "UniqueActive":
+            p, anchor, other = args
+            if (p, other) in allowed or (p, anchor) in allowed:
+                continue
+            union(anchor, other)
     fixed = {}
     for f in facts:
         kind, args = f["kind"], f["args"]
@@ -398,9 +421,18 @@ def branch_assignment(facts) -> dict:
             x = uf[x]
         return x
 
+    allowed = {(f["args"][0], f["args"][1]) for f in facts if f["kind"] == "AllowDuplicate"}
     for f in facts:
-        if f["kind"] == "SameBranch":
-            ra, rb = find(f["args"][0]), find(f["args"][1])
+        kind, args = f["kind"], f["args"]
+        if kind == "SameBranch":
+            ra, rb = find(args[0]), find(args[1])
+            if ra != rb:
+                uf[rb] = ra
+        elif kind == "UniqueActive":
+            p, anchor, other = args
+            if (p, other) in allowed or (p, anchor) in allowed:
+                continue
+            ra, rb = find(anchor), find(other)
             if ra != rb:
                 uf[rb] = ra
     fixed = {}
@@ -419,6 +451,7 @@ def variables():
     return (
         [("event", e) for e in EVENTS]
         + [("birth", p) for p in PERSONS]
+        + [("death", p) for p in PERSONS]
         + [("claim", c) for c in CLAIM_VARS]
         + [("blip",)]
     )
@@ -463,7 +496,14 @@ def translate_fact(f, soft=False):
         return [(("birth", a), ("birth", b), 0), (("birth", b), ("birth", a), 0)]
     if kind == "Age":
         return []
-    if kind in ("SplitAt", "OnBranch", "SameBranch", "Pruned"):
+    if kind == "Dies":
+        p, e = args
+        return [(("death", p), ev(e), 0), (ev(e), ("death", p), 0)]
+    if kind == "Alive":
+        p, e = args
+        # born <= event and event < death (alive at event)
+        return [(("birth", p), ev(e), 0), (ev(e), ("death", p), -1)]
+    if kind in ("SplitAt", "OnBranch", "SameBranch", "Pruned", "UniqueActive", "AllowDuplicate"):
         return []
     raise ValueError(kind)
 
@@ -528,6 +568,10 @@ def solve(facts, soft=False):
     cons.append((("blip",), ("origin",), blip_val))
     cons.append((("origin",), ("blip",), -blip_val))
     cons.extend(age_interval_cons(all_facts, blip_val))
+    # Death defaults: if no Dies fact for a person, keep death unconstrained (very large).
+    # Add born <= death as sanity when both appear.
+    for p in PERSONS:
+        cons.append((("birth", p), ("death", p), 0))
     ok, model = _bellman_ford(cons)
     if ok and check_model(all_facts, model, soft):
         return True, model
@@ -556,14 +600,18 @@ def find_mus(facts):
     if ok:
         return []
     core = list(facts)
-    i = 0
-    while i < len(core):
-        trial = core[:i] + core[i + 1:]
-        ok, _ = solve(trial)
-        if not ok:
-            core = trial
-        else:
-            i += 1
+    changed = True
+    while changed:
+        changed = False
+        i = 0
+        while i < len(core):
+            trial = core[:i] + core[i + 1:]
+            ok, _ = solve(trial)
+            if not ok:
+                core = trial
+                changed = True
+            else:
+                i += 1
     return core
 
 

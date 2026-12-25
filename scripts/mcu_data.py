@@ -113,7 +113,24 @@ EVENTS = {
     "yourFriendlyNeighborhoodSpiderMan": (month(2016, 4), "earth86445", "Your Friendly Neighborhood Spider-Man S1", "Wikipedia: Earth-86445, around Civil War"),
     "marvelZombies": (month(2023, 6), "zombiesBranch", "Marvel Zombies S1", "Wikipedia: 2023, alternate reality"),
     "werewolfByNight": (month(2025, 10), "undated616", "Werewolf by Night", "No explicit date; Official Timeline: Fall 2025"),
+    # Branch-identity / time-heist events (P0-B)
+    "steveStays1948": (month(1948, 1), "earth616", "Steve Rogers stays in the past with Peggy Carter (directors' branch ruling)", "Avengers: Endgame; Russo brothers (EW / THR / Collider)"),
+    "oldSteveBench": (month(2023, 10), "earth616", "Old Steve Rogers hands the shield to Sam Wilson on a bench in 2023", "Avengers: Endgame"),
+    "loki2012Escape": (month(2012, 5), "branch", "2012 Loki escapes with the Tesseract, creating a divergent branch", "Avengers: Endgame; Loki S1E1; Marvel Event Report"),
+    "loki2012BranchPruned": (month(2012, 6), "branch", "TVA prunes the 2012 Loki branch with a Reset Charge", "Loki S1E1; Marvel Event Report"),
 }
+
+BRANCHES = ["earth616", "steveBranch", "loki2012Branch", "tvA", "void"]
+
+EVENT_BRANCH = {
+    "steveStays1948": "steveBranch",
+    "loki2012Escape": "loki2012Branch",
+    "loki2012BranchPruned": "loki2012Branch",
+    "lokiS1": "tvA",
+    "lokiS2": "tvA",
+}
+
+PRUNED_EVENTS = {"loki2012BranchPruned"}
 
 PERSONS = {
     "tony": (month(1970, 5), "Tony Stark (May 29, 1970)", "Wikipedia / MCU Wiki"),
@@ -130,7 +147,7 @@ PERSONS = {
 CLAIM_VARS = ["antonDefection", "decathlon", "kingpinSuit", "blipTerm"]
 
 
-def F(fid, kind, args, claim, source, known=None, tier="canonical"):
+def F(fid, kind, args, claim, source, known=None, tier="canonical", branch=False):
     return {
         "id": fid,
         "kind": kind,
@@ -139,6 +156,7 @@ def F(fid, kind, args, claim, source, known=None, tier="canonical"):
         "source": source,
         "known": known,
         "tier": tier,
+        "branch": branch,
     }
 
 
@@ -153,6 +171,8 @@ DERIVED_ISSUES = {
             "https://screenrant.com/iron-man-2-mcu-retcon-captain-america-brave-new-world-factoid/ ; https://davidmdaut.com/2018/12/23/marvel-timeline-iron-man-2/"),
     "D05": ("Known (formally derived), cf. K24: Brave New World '2 years after Falcon and Winter Soldier' (2024-04..07 -> 2026-04..07) is incompatible with its canonical Nov 2026 - Apr 2027 window.",
             "https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/ ; https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/"),
+    "D06": ("Known (formally derived), cf. K17: Under the Russo branch ruling, Steve's 1948 life with Peggy lies on steveBranch while the 2023 shield hand-off lies on Earth-616; identifying the old Steve on the bench with the 1948 Steve forces steveBranch = Earth-616, contradicting the Ancient One / TVA rule that divergent branches are distinct. Writers Markus & McFeely instead reject the branch, positing two Steve Rogers in the main timeline.",
+            "https://www.gamespot.com/articles/avengers-endgames-creators-dont-seem-to-agree-abou/1100-6466690/ ; https://collider.com/avengers-endgame-cap-timeline-explained-russo-brothers-answer/ ; https://comicbook.com/marvel/news/avengers-endgame-writers-always-two-captain-americas-steve-rogers-in-mcu-time-travel/"),
 }
 
 KNOWN_ISSUES = {
@@ -294,6 +314,16 @@ FACTS = [
     F("K26_daredevilS3_2018", "Year", ["daredevilS3", 2018], "Daredevil S3 takes place in 2018", "Disney+ timeline; ScreenRant", "K26"),
     F("K26_bornAgainPrologue7yr", "Offset", ["bornAgainS1Prologue", "daredevilS3", 84], "Born Again prologue is seven years after Daredevil S3", "MovieWeb; ScreenRant", "K26"),
     F("K26_bornAgainPrologue1yr", "Offset", ["bornAgainS1", "bornAgainS1Prologue", 12], "Born Again main story begins one year after its prologue", "MovieWeb; ScreenRant", "K26"),
+
+    # --- P0-B: first-class branch identity / pruning (K17) ---
+    F("B_lokiSplit", "SplitAt", ["earth616", "loki2012Branch", "avengers"], "2012 Loki stealing the Tesseract splits a new branch from Earth-616", "Avengers: Endgame; Loki S1E1; Marvel Event Report", "K17", "canonical", True),
+    F("B_lokiEscape", "OnBranch", ["loki2012Escape", "loki2012Branch"], "2012 Loki's escape occurs on the divergent loki2012Branch", "Loki S1E1; Marvel Event Report", "K17", "canonical", True),
+    F("B_lokiPruneEvent", "Pruned", ["loki2012BranchPruned"], "The TVA prunes the 2012 Loki branch with a Reset Charge", "Loki S1E1; Marvel Event Report", "K17", "canonical", True),
+    F("B_lokiPruneBranch", "OnBranch", ["loki2012BranchPruned", "loki2012Branch"], "The Reset Charge occurs on the loki2012Branch", "Loki S1E1; Marvel Event Report", "K17", "canonical", True),
+    F("B_steveSplit", "SplitAt", ["earth616", "steveBranch", "avengers"], "Russo ruling: Steve staying in the past creates steveBranch, distinct from Earth-616", "Russo brothers (EW / THR / Collider); GameSpot", "K17", "dialogue", True),
+    F("B_steveOnBranch", "OnBranch", ["steveStays1948", "steveBranch"], "Steve's 1948 life with Peggy occurs on steveBranch", "Russo brothers (EW / THR / Collider)", "K17", "dialogue", True),
+    F("B_oldSteveOn616", "OnBranch", ["oldSteveBench", "earth616"], "Old Steve hands the shield to Sam in the 2023 Earth-616 present", "Avengers: Endgame", "K17", "canonical", True),
+    F("B_sameSteve", "SameBranch", ["steveStays1948", "oldSteveBench"], "The old Steve on the bench is the same Steve who stayed with Peggy", "Avengers: Endgame; Russo brothers (Collider)", "K17", "dialogue", True),
 ]
 
 
@@ -319,6 +349,70 @@ FUZZY_OFFSETS = {
     "K26_bornAgainPrologue7yr": (82, 86),
     "K26_bornAgainPrologue1yr": (11, 13),
 }
+
+
+def check_branch_facts(facts) -> bool:
+    uf = {e: e for e in EVENTS}
+
+    def find(x):
+        while uf[x] != x:
+            uf[x] = uf[uf[x]]
+            x = uf[x]
+        return x
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            uf[rb] = ra
+
+    for f in facts:
+        if f["kind"] == "SameBranch":
+            union(f["args"][0], f["args"][1])
+    fixed = {}
+    for f in facts:
+        kind, args = f["kind"], f["args"]
+        if kind == "OnBranch":
+            root = find(args[0])
+            if root in fixed and fixed[root] != args[1]:
+                return False
+            fixed[root] = args[1]
+        elif kind == "SplitAt":
+            if args[0] == args[1]:
+                return False
+            root = find(args[2])
+            if root in fixed and fixed[root] != args[0]:
+                return False
+            fixed[root] = args[0]
+        elif kind == "Pruned":
+            if args[0] not in PRUNED_EVENTS:
+                return False
+    return True
+
+
+def branch_assignment(facts) -> dict:
+    uf = {e: e for e in EVENTS}
+
+    def find(x):
+        while uf[x] != x:
+            uf[x] = uf[uf[x]]
+            x = uf[x]
+        return x
+
+    for f in facts:
+        if f["kind"] == "SameBranch":
+            ra, rb = find(f["args"][0]), find(f["args"][1])
+            if ra != rb:
+                uf[rb] = ra
+    fixed = {}
+    for f in facts:
+        kind, args = f["kind"], f["args"]
+        if kind == "OnBranch":
+            fixed.setdefault(find(args[0]), args[1])
+        elif kind == "SplitAt":
+            fixed.setdefault(find(args[2]), args[0])
+    for e in EVENTS:
+        fixed.setdefault(find(e), "earth616")
+    return {e: fixed[find(e)] for e in EVENTS}
 
 
 def variables():
@@ -368,6 +462,8 @@ def translate_fact(f, soft=False):
         a, b = args
         return [(("birth", a), ("birth", b), 0), (("birth", b), ("birth", a), 0)]
     if kind == "Age":
+        return []
+    if kind in ("SplitAt", "OnBranch", "SameBranch", "Pruned"):
         return []
     raise ValueError(kind)
 
@@ -424,6 +520,8 @@ def with_background(facts):
 
 def solve(facts, soft=False):
     """Exact integer solver for difference constraints + Blip-age equalities."""
+    if not check_branch_facts(facts):
+        return False, None
     all_facts = with_background(facts)
     cons = translate_facts(all_facts, soft)
     blip_val = next(f["args"][0] for f in all_facts if f["kind"] == "Blip")
@@ -440,6 +538,8 @@ def check_model(facts, model, soft=False):
     def val(v):
         return model.get(v, 0)
 
+    if not check_branch_facts(facts):
+        return False
     for i, j, c in translate_facts(facts, soft):
         if val(i) - val(j) > c:
             return False

@@ -103,6 +103,10 @@ inductive Event where
   | yourFriendlyNeighborhoodSpiderMan
   | marvelZombies
   | werewolfByNight
+  | steveStays1948
+  | oldSteveBench
+  | loki2012Escape
+  | loki2012BranchPruned
 deriving DecidableEq, Repr
 
 def Event.universe : Event → Universe
@@ -190,6 +194,115 @@ def Event.universe : Event → Universe
   | .yourFriendlyNeighborhoodSpiderMan => .earth86445
   | .marvelZombies => .zombiesBranch
   | .werewolfByNight => .undated616
+  | .steveStays1948 => .earth616
+  | .oldSteveBench => .earth616
+  | .loki2012Escape => .branch
+  | .loki2012BranchPruned => .branch
+
+inductive Branch where
+  | earth616
+  | steveBranch
+  | loki2012Branch
+  | tvA
+  | void
+deriving DecidableEq, Repr
+
+def branchCode : Branch → Int
+  | .earth616 => 0
+  | .steveBranch => 1
+  | .loki2012Branch => 2
+  | .tvA => 3
+  | .void => 4
+
+def Event.pruned : Event → Bool
+  | .eyesOfWakanda1 => false
+  | .eyesOfWakanda2 => false
+  | .eyesOfWakanda3 => false
+  | .eyesOfWakanda4 => false
+  | .firstAvenger => false
+  | .buckyFall => false
+  | .agentCarter => false
+  | .howardMariaDeath => false
+  | .captainMarvel => false
+  | .ironMan => false
+  | .ironMan2 => false
+  | .incredibleHulk => false
+  | .thor => false
+  | .funnyThing => false
+  | .consultant => false
+  | .avengers => false
+  | .item47 => false
+  | .darkWorld => false
+  | .ironMan3 => false
+  | .allHailTheKing => false
+  | .winterSoldier => false
+  | .gotg => false
+  | .gotg2 => false
+  | .daredevilS1 => false
+  | .jessicaJonesS1 => false
+  | .ageOfUltron => false
+  | .antMan => false
+  | .daredevilS2 => false
+  | .daredevilS3 => false
+  | .lukeCageS1 => false
+  | .ironFistS1 => false
+  | .defenders => false
+  | .civilWar => false
+  | .blackWidow => false
+  | .blackPanther => false
+  | .homecoming => false
+  | .punisherS1 => false
+  | .doctorStrange => false
+  | .ragnarok => false
+  | .antManWasp => false
+  | .infinityWar => false
+  | .snap => false
+  | .endgame => false
+  | .unSnap => false
+  | .wandaVision => false
+  | .shangChi => false
+  | .fatws => false
+  | .farFromHome => false
+  | .eternals => false
+  | .noWayHome => false
+  | .multiverseOfMadness => false
+  | .hawkeye => false
+  | .moonKnight => false
+  | .wakandaForever => false
+  | .echo => false
+  | .sheHulk => false
+  | .msMarvel => false
+  | .loveAndThunder => false
+  | .ironheart => false
+  | .holidaySpecial => false
+  | .quantumania => false
+  | .gotg3 => false
+  | .secretInvasion => false
+  | .agathaAllAlong => false
+  | .theMarvels => false
+  | .wonderMan => false
+  | .bornAgainS1Prologue => false
+  | .bornAgainS1 => false
+  | .braveNewWorld => false
+  | .sternsCapture => false
+  | .bornAgainS2 => false
+  | .punisherOneLastKill => false
+  | .thunderbolts => false
+  | .visionQuest => false
+  | .brandNewDay => false
+  | .doomsday => false
+  | .lokiS1 => false
+  | .lokiS2 => false
+  | .whatIfS1 => false
+  | .deadpoolWolverine => false
+  | .fantasticFourFirstSteps => false
+  | .yourFriendlyNeighborhoodSpiderMan => false
+  | .marvelZombies => false
+  | .werewolfByNight => false
+  | .steveStays1948 => false
+  | .oldSteveBench => false
+  | .loki2012Escape => false
+  | .loki2012BranchPruned => true
 
 def canonicalMonth : Event → Month
   | .eyesOfWakanda1 => -15119
@@ -276,6 +389,10 @@ def canonicalMonth : Event → Month
   | .yourFriendlyNeighborhoodSpiderMan => 24196
   | .marvelZombies => 24282
   | .werewolfByNight => 24310
+  | .steveStays1948 => 23377
+  | .oldSteveBench => 24286
+  | .loki2012Escape => 24149
+  | .loki2012BranchPruned => 24150
 
 inductive Person where
   | tony
@@ -381,6 +498,10 @@ structure Model where
   t_yourFriendlyNeighborhoodSpiderMan : Int
   t_marvelZombies : Int
   t_werewolfByNight : Int
+  t_steveStays1948 : Int
+  t_oldSteveBench : Int
+  t_loki2012Escape : Int
+  t_loki2012BranchPruned : Int
   b_tony : Int
   b_peter : Int
   b_wanda : Int
@@ -395,7 +516,7 @@ structure Model where
   c_kingpinSuit : Int
   c_blipTerm : Int
   blip : Int
-deriving DecidableEq, Repr
+  branch : Event → Int
 
 def Model.time (m : Model) : Event → Int
   | .eyesOfWakanda1 => m.t_eyesOfWakanda1
@@ -482,6 +603,10 @@ def Model.time (m : Model) : Event → Int
   | .yourFriendlyNeighborhoodSpiderMan => m.t_yourFriendlyNeighborhoodSpiderMan
   | .marvelZombies => m.t_marvelZombies
   | .werewolfByNight => m.t_werewolfByNight
+  | .steveStays1948 => m.t_steveStays1948
+  | .oldSteveBench => m.t_oldSteveBench
+  | .loki2012Escape => m.t_loki2012Escape
+  | .loki2012BranchPruned => m.t_loki2012BranchPruned
 
 def Model.birth (m : Model) : Person → Int
   | .tony => m.b_tony
@@ -513,6 +638,10 @@ inductive Fact where
   | Blip (k : Int)
   | Same (a b : Person)
   | Age (p : Person) (e : Event) (n : Int) (blipped : Bool)
+  | SplitAt (parent child : Branch) (e : Event)
+  | OnBranch (e : Event) (b : Branch)
+  | SameBranch (a b : Event)
+  | Pruned (e : Event)
 deriving DecidableEq, Repr
 
 def Fact.holds (m : Model) : Fact → Prop
@@ -528,6 +657,10 @@ def Fact.holds (m : Model) : Fact → Prop
   | .Blip k => m.blip = k
   | .Same a b => m.birth a = m.birth b
   | .Age p e n blipped => let d := m.time e - m.birth p - (if blipped then m.blip else 0); 12 * n ≤ d ∧ d ≤ 12 * n + 11
+  | .SplitAt parent child e => parent ≠ child ∧ m.branch e = branchCode parent
+  | .OnBranch e b => m.branch e = branchCode b
+  | .SameBranch a b => m.branch a = m.branch b
+  | .Pruned e => decide (Event.pruned e = true)
 
 def Consistent (fs : List Fact) : Prop :=
   ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m

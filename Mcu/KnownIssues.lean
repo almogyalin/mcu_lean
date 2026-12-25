@@ -39,9 +39,11 @@ def derivedIssues : List (String × String × String) := [
   ("D03", "Known (formally derived), cf. K24: FATWS '+6mo', Far From Home '+8mo', and Brave New World '+2yr' pin Brave New World to ~April-July 2026, ~6 months before its official Nov 2026 opening.", "https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/"),
   ("D04", "Known (formally derived), cf. K15: Iron Man 2's 'six months after Iron Man' cannot be reconciled simultaneously with Iron Man in 2008/2010 and Iron Man 2 in 2010/2011 across Wikipedia and the Official Timeline.", "https://screenrant.com/iron-man-2-mcu-retcon-captain-america-brave-new-world-factoid/ ; https://davidmdaut.com/2018/12/23/marvel-timeline-iron-man-2/"),
   ("D05", "Known (formally derived), cf. K24: Brave New World '2 years after Falcon and Winter Soldier' (2024-04..07 -> 2026-04..07) is incompatible with its canonical Nov 2026 - Apr 2027 window.", "https://www.gamesradar.com/entertainment/marvel-movies/captain-america-brave-new-world-timeline-mcu/ ; https://www.slashfilm.com/1441049/mcu-timeline-mistakes-that-marvel-studios-has-officially-acknowledged/"),
+  ("D06", "Known (formally derived), cf. K17: Under the Russo branch ruling, Steve's 1948 life with Peggy lies on steveBranch while the 2023 shield hand-off lies on Earth-616; identifying the old Steve on the bench with the 1948 Steve forces steveBranch = Earth-616, contradicting the Ancient One / TVA rule that divergent branches are distinct. Writers Markus & McFeely instead reject the branch, positing two Steve Rogers in the main timeline.", "https://www.gamespot.com/articles/avengers-endgames-creators-dont-seem-to-agree-abou/1100-6466690/ ; https://collider.com/avengers-endgame-cap-timeline-explained-russo-brothers-answer/ ; https://comicbook.com/marvel/news/avengers-endgame-writers-always-two-captain-americas-steve-rogers-in-mcu-time-travel/"),
 ]
 
 def coreReport : List (List String × List String) := [
+  (["B_steveOnBranch", "B_oldSteveOn616", "B_sameSteve"], ["K17"]),
   (["K25_sterns16yr", "K25_furyBigWeek2012", "K25_rossElectionNov2026"], ["K25"]),
   (["R_thor1500", "R_thor595", "R_thor1500eq"], ["K11"]),
   (["R_wanda1989", "R_wanda1988"], ["K12"]),

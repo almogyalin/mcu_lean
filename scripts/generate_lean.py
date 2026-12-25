@@ -22,6 +22,7 @@ def fields():
         + [f"b_{p}" for p in m.PERSONS]
         + [f"c_{c}" for c in m.CLAIM_VARS]
         + ["blip"]
+        + ["branch"]
     )
 
 
@@ -49,14 +50,45 @@ def fact_term(f) -> str:
         return f".Same .{a[0]} .{a[1]}"
     if k == "Age":
         return f".Age .{a[0]} .{a[1]} {a[2]} {'true' if a[3] else 'false'}"
+    if k == "SplitAt":
+        return f".SplitAt .{a[0]} .{a[1]} .{a[2]}"
+    if k == "OnBranch":
+        return f".OnBranch .{a[0]} .{a[1]}"
+    if k == "SameBranch":
+        return f".SameBranch .{a[0]} .{a[1]}"
+    if k == "Pruned":
+        return f".Pruned .{a[0]}"
     raise ValueError(k)
+
+
+def branch_simp_extra(facts, branch_map_idx=None) -> str:
+    extra = ", branchCode, Event.pruned" if any(f["branch"] for f in facts) else ""
+    if branch_map_idx is not None:
+        extra += f", branchMap_{branch_map_idx}"
+    return extra
 
 
 def list_term(facts) -> str:
     return "[" + ", ".join(fact_term(f) for f in facts) + "]"
 
 
-def model_term(model) -> str:
+BRANCH_MAP_DEFS = {}
+
+
+def register_branch_map(branch_map):
+    codes = tuple(
+        m.BRANCHES.index(branch_map.get(e, m.EVENT_BRANCH.get(e, "earth616")))
+        for e in m.EVENTS
+    )
+    for idx, existing in BRANCH_MAP_DEFS.items():
+        if existing == codes:
+            return idx
+    idx = len(BRANCH_MAP_DEFS)
+    BRANCH_MAP_DEFS[idx] = codes
+    return idx
+
+
+def model_term(model, branch_map=None) -> str:
     shift = -model.get(("origin",), 0)
 
     def val(v, default):
@@ -70,6 +102,7 @@ def model_term(model) -> str:
     for c in m.CLAIM_VARS:
         parts.append(f"c_{c} := {val(('claim', c), 0)}")
     parts.append(f"blip := {val(('blip',), 60)}")
+    parts.append(f"branch := branchMap_{register_branch_map(branch_map)}")
     return "{ " + ", ".join(parts) + " }"
 
 
@@ -96,6 +129,16 @@ def emit_events():
         "def Event.universe : Event → Universe",
         *[f"  | .{e} => .{u}" for e, (_, u, _, _) in m.EVENTS.items()],
         "",
+        "inductive Branch where",
+        *[f"  | {b}" for b in m.BRANCHES],
+        "deriving DecidableEq, Repr",
+        "",
+        "def branchCode : Branch → Int",
+        *[f"  | .{b} => {i}" for i, b in enumerate(m.BRANCHES)],
+        "",
+        "def Event.pruned : Event → Bool",
+        *[f"  | .{e} => {'true' if e in m.PRUNED_EVENTS else 'false'}" for e in m.EVENTS],
+        "",
         "def canonicalMonth : Event → Month",
         *[f"  | .{e} => {cm}" for e, (cm, _, _, _) in m.EVENTS.items()],
         "",
@@ -108,8 +151,8 @@ def emit_events():
         "deriving DecidableEq, Repr",
         "",
         "structure Model where",
-        *[f"  {f} : Int" for f in fields()],
-        "deriving DecidableEq, Repr",
+        *[f"  {f} : Int" for f in fields() if f != "branch"],
+        "  branch : Event → Int",
         "",
         "def Model.time (m : Model) : Event → Int",
         *[f"  | .{e} => m.t_{e}" for e in m.EVENTS],
@@ -133,6 +176,10 @@ def emit_events():
         "  | Blip (k : Int)",
         "  | Same (a b : Person)",
         "  | Age (p : Person) (e : Event) (n : Int) (blipped : Bool)",
+        "  | SplitAt (parent child : Branch) (e : Event)",
+        "  | OnBranch (e : Event) (b : Branch)",
+        "  | SameBranch (a b : Event)",
+        "  | Pruned (e : Event)",
         "deriving DecidableEq, Repr",
         "",
         "def Fact.holds (m : Model) : Fact → Prop",
@@ -148,6 +195,10 @@ def emit_events():
         "  | .Blip k => m.blip = k",
         "  | .Same a b => m.birth a = m.birth b",
         "  | .Age p e n blipped => let d := m.time e - m.birth p - (if blipped then m.blip else 0); 12 * n ≤ d ∧ d ≤ 12 * n + 11",
+        "  | .SplitAt parent child e => parent ≠ child ∧ m.branch e = branchCode parent",
+        "  | .OnBranch e b => m.branch e = branchCode b",
+        "  | .SameBranch a b => m.branch a = m.branch b",
+        "  | .Pruned e => decide (Event.pruned e = true)",
         "",
         "def Consistent (fs : List Fact) : Prop :=",
         "  ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m",
@@ -203,7 +254,14 @@ def emit_canon(repair_facts, repair_model):
         "",
         "def allFacts : List Fact := facts.map Prod.snd ++ background",
         "",
-        "def canonicalModel : Model := " + model_term(repair_model),
+        *[
+            line
+            for idx, codes in sorted(BRANCH_MAP_DEFS.items())
+            for line in [f"def branchMap_{idx} : Event → Int"]
+            + [f"  | .{e} => {code}" for e, code in zip(m.EVENTS, codes)]
+            + [""]
+        ],
+        "def canonicalModel : Model := " + model_term(repair_model, m.branch_assignment(repair_facts)),
         "",
         f"def repairedFacts : List Fact := {list_term(repair_facts)}",
         "",
@@ -229,7 +287,7 @@ def emit_contradictions(cores):
             "  rintro ⟨m, hblip, h⟩",
             "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
             "  simp at hblip",
-            "  simp [Fact.holds, Model.time, Model.birth, Model.claim, List.mem_cons] at h",
+            "  simp [Fact.holds, Model.time, Model.birth, Model.claim" + branch_simp_extra(core) + ", List.mem_cons] at h",
             "  omega",
             "",
         ]
@@ -239,8 +297,10 @@ def emit_contradictions(cores):
             assert ok, ("no witness for minimality", idx, dropped["id"])
             lines += [
                 f"theorem minimal_{idx:03d}_{j:02d} : Consistent {list_term(subset)} := by",
-                "  refine ⟨" + model_term(model) + ", rfl, ?_⟩",
-                "  simp [Fact.holds, Model.time, Model.birth, Model.claim, List.mem_cons]",
+                "  refine ⟨" + model_term(model, m.branch_assignment(subset)) + ", rfl, ?_⟩",
+                "  simp [Fact.holds, Model.time, Model.birth, Model.claim"
+                + branch_simp_extra(subset, register_branch_map(m.branch_assignment(subset)))
+                + ", List.mem_cons]",
                 "",
             ]
     lines += ["end Mcu", ""]
@@ -255,7 +315,9 @@ def emit_consistency(repair_facts, repair_model):
         "",
         "theorem repaired_consistent : Consistent repairedFacts := by",
         "  refine ⟨canonicalModel, rfl, ?_⟩",
-        "  simp [Fact.holds, Model.time, Model.birth, Model.claim, repairedFacts, canonicalModel, List.mem_cons]",
+        "  simp [Fact.holds, Model.time, Model.birth, Model.claim"
+        + branch_simp_extra(repair_facts, register_branch_map(m.branch_assignment(repair_facts)))
+        + ", repairedFacts, canonicalModel, List.mem_cons]",
         "",
         "theorem full_facts_inconsistent : ¬ Consistent allFacts := by",
         "  rintro ⟨m, hblip, h⟩",
@@ -301,7 +363,8 @@ def emit_invariants(repair_facts, dropped):
         "  | .Within a b _ _ => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Offset a b _ | .Before a b => decide (Event.universe a = .earth616 ∧ Event.universe b = .earth616)",
         "  | .Age _ e _ _ => decide (Event.universe e = .earth616)",
-        "  | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _ => true",
+        "  | .Claim _ _ _ | .Born _ _ | .Blip _ | .Same _ _",
+        "  | .SplitAt _ _ _ | .OnBranch _ _ | .SameBranch _ _ | .Pruned _ => true",
         "",
         "def repairInvariant (P : Model → Prop) : Prop := Entails repairedFacts P",
         "",
@@ -375,7 +438,9 @@ def emit_invariants(repair_facts, dropped):
             "  rintro ⟨m, hblip, h⟩",
             "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
             "  simp at hblip",
-            "  simp [Fact.holds, Model.time, Model.birth, Model.claim, repairedFacts, List.mem_cons] at h",
+            "  simp [Fact.holds, Model.time, Model.birth, Model.claim"
+            + branch_simp_extra(repair_facts + [f])
+            + ", repairedFacts, List.mem_cons] at h",
             "  omega",
             "",
         ]
@@ -415,7 +480,7 @@ def emit_analysis(cores, dropped):
         "",
         "Dates are integer months (12*y + m); Blip duration is a fixed 60-month background constant.",
         "Every core below is proven unsatisfiable by omega in Mcu/Contradictions.lean,",
-        "and every proper subset has an explicit integer model witness proving minimality.",
+        "and every proper subset has an explicit integer/branch-code model witness proving minimality.",
         "",
         "KNOWN (FORMALLY DERIVED) FINDINGS — NOT NOVEL",
         "-" * 72,
@@ -468,6 +533,13 @@ def emit_analysis(cores, dropped):
         "https://www.slashfilm.com/1687551/thor-marvel-avengers-infinity-war-mistake-age/",
         "Endgame branching-rule violations (Old Man Cap in the present, time-travel rules):",
         "https://screenrant.com/avengers-endgame-mcu-time-travel-rules-broken/",
+        "Endgame Steve branch identity (Russo brothers vs Markus & McFeely) and Loki 2012 branch:",
+        "https://www.gamespot.com/articles/avengers-endgames-creators-dont-seem-to-agree-abou/1100-6466690/",
+        "https://www.hollywoodreporter.com/movies/movie-news/avengers-endgame-captain-america-ending-time-travel-1235518748/",
+        "https://collider.com/avengers-endgame-cap-timeline-explained-russo-brothers-answer/",
+        "https://www.esquire.com/entertainment/movies/a27152352/avengers-endgame-captain-america-ending-explained/",
+        "https://comicbook.com/marvel/news/avengers-endgame-writers-always-two-captain-americas-steve-rogers-in-mcu-time-travel/",
+        "https://www.marvel.com/articles/tv-shows/loki-episode-1-event-report-recap",
         "Secret Invasion 30-year clock (1995 -> 2025 vs 2026 placement):",
         "https://www.radiotimes.com/tv/sci-fi/secret-invasion-captain-marvel-connection/",
         "https://time.com/6289141/secret-invasion-captain-marvel-refresher/",
@@ -483,6 +555,8 @@ def emit_analysis(cores, dropped):
         "-" * 72,
         "Implemented:",
         "  - minor-character biographical facts (K25 Sterns/Ross, K26 Daredevil/Born Again)",
+        "  - P0-B branch identity/pruning: Branch, branchCode, Event.pruned, shared branchMap_N defs,",
+        "    SplitAt / OnBranch / SameBranch / Pruned facts and the K17/D06 branch core",
         "  - repairInvariant / Entails framework over Consistent-style models",
         "  - blip_is_five_years, peter_birth_month",
         "  - peter_biological_age_noWayHome_is_18",
@@ -491,7 +565,7 @@ def emit_analysis(cores, dropped):
         "  - post_secretInvasion_2025, post_braveNewWorld_before_august_2026",
         "  - repairedFacts_are_earth616_only, every_minimal_core_has_at_least_two_facts",
         f"  - repair_maximal_<id> for every dropped fact ({len(dropped)} maximality theorems)",
-        "Proposed next checks:",
+        "Proposed next checks (P1-A and beyond):",
         "  - Link snap to infinityWar and unSnap to the Blip-end scene; check 5-year Blip",
         "    against the canonical Fall-2023 Endgame placement.",
         "  - Entailed upper/lower bounds on every event month from repairedFacts.",
@@ -551,31 +625,35 @@ def emit_readme(cores, dropped):
         "- Dates are integer months: `month(y, m) = 12*y + m`, `m ∈ 1..12`.",
         f"- `Mcu.Events`: {len(m.EVENTS)} `Event`s (each tagged with a `Universe`), {len(m.PERSONS)} `Person`s,",
         f"  {len(m.CLAIM_VARS)} `Claim` variables, and a {len(fields())}-field `Model`.",
-        "- `Fact` has 12 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,",
-        "  `Before`, `Born`, `Blip`, `Same`, `Age`. `Within a b lo hi` expresses a fuzzy/tolerant offset;",
+        "- `Fact` has 16 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,",
+        "  `Before`, `Born`, `Blip`, `Same`, `Age` plus branch-identity `SplitAt`, `OnBranch`,",
+        "  `SameBranch`, `Pruned`. `Within a b lo hi` expresses a fuzzy/tolerant offset;",
         "  `Age p e n blipped` means the biological age is `n`",
         "  (12*n ≤ time e - birth p - (blipped ? blip : 0) ≤ 12*n + 11).",
+        "- `Branch` (`earth616`, `steveBranch`, `loki2012Branch`, `tvA`, `void`) is encoded as an integer",
+        "  code in `Model.branch : Event → Int`; `Event.pruned` marks TVA-pruned events.",
         "- `Consistent fs := ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m`.",
         "- The Blip duration is a fixed 60-month background constant (`P_blipLength`).",
         "",
         "## What was checked",
         "",
         f"- {len(m.FACTS)} sourced facts covering canonical placements, on-screen/official relative claims,",
-        "  officially acknowledged Redline Alerts, biological ages, and minor-character biographies.",
+        "  officially acknowledged Redline Alerts, biological ages, minor-character biographies,",
+        "  and first-class branch-identity/pruning claims (Endgame/Loki).",
         f"- `scripts/mcu_data.py` solves the difference constraints exactly via Bellman-Ford and enumerates",
         f"  minimal unsatisfiable subsets (MUSes): {len(cores)} distinct verified minimal cores",
-        "  (bounded catalogue, not exhaustive).",
+        "  (bounded catalogue, not exhaustive), including a 3-fact branch-identity core for K17/D06.",
         f"- An exact minimum hitting-set repair (MILP + implicit MUS separation) accepts",
         f"  {len(m.FACTS) - len(dropped)} facts and drops the minimum {len(dropped)}:",
         "  " + ", ".join(f"`{d}`" for d in dropped) + ".",
         f"- {len(m.KNOWN_ISSUES)} catalogued known issues (`K01`–`K28`) and {len(m.DERIVED_ISSUES)}",
-        "  formally derived findings (`D01`–`D05`), all cross-referenced to published coverage.",
+        "  formally derived findings (`D01`–`D06`), all cross-referenced to published coverage.",
         "",
         "## What was proven",
         "",
         "| Module | Result |",
         "| --- | --- |",
-        f"| `Mcu/Contradictions.lean` | `{len(cores)}` `unsat_NNN` theorems (each core unsatisfiable by `omega`) and `{sum(len(c) for c in cores)}` `minimal_NNN_JJ` theorems (explicit integer witnesses for every proper subset) |",
+        f"| `Mcu/Contradictions.lean` | `{len(cores)}` `unsat_NNN` theorems (each core unsatisfiable by `omega`, including branch-code arithmetic) and `{sum(len(c) for c in cores)}` `minimal_NNN_JJ` theorems (explicit integer/branch-code witnesses for every proper subset) |",
         "| `Mcu/Consistency.lean` | `repaired_consistent`, `full_facts_inconsistent` |",
         f"| `Mcu/Invariants.lean` | `{len(dropped)}` `repair_maximal_<id>` theorems (adding any dropped fact to `repairedFacts` is inconsistent) |",
         "| `Mcu/Invariants.lean` | `blip_is_five_years`, `peter_birth_month`, `peter_biological_age_noWayHome_is_18`, `repaired_entails_not_age16_ffh`, `repaired_entails_not_age17_nwh`, `repaired_entails_ironMan2_at_least_6_months_after_ironMan` |",
@@ -584,7 +662,7 @@ def emit_readme(cores, dropped):
         "",
         "## Scope and honest caveats",
         "",
-        "- `D01`–`D05` are **not novel plot holes**; they are already discussed online (see references in",
+        "- `D01`–`D06` are **not novel plot holes**; they are already discussed online (see references in",
         "  `Mcu/KnownIssues.lean` and `docs/analysis.txt`). The contribution is the machine-checked",
         "  minimal-core/repair analysis and the Lean-proven entailments and postconditions.",
         f"- `K01`–`K13` match the 13 Miss Minutes \"Redline Alerts\" in Marvel Studios' *An Official Timeline*;",
@@ -594,6 +672,9 @@ def emit_readme(cores, dropped):
         f"  tolerance intervals {len(artefacts)} of the {len(cores)} hard cores become satisfiable (precision",
         f"  artefacts) while {len(cores) - len(artefacts)} remain genuine contradictions. The Lean project",
         "  stays on exact offsets; see `docs/analysis.txt` for the full classification.",
+        "- P0-B branch identity: `B_sameSteve` is dropped by the exact minimum repair; the Russo",
+        "  branch ruling is inconsistent with Old Steve returning to Earth-616 in 2023, while",
+        "  writers Markus & McFeely reject the branch (two Steve Rogers in the main timeline).",
         "- Constraint-solving is over integer months; qualitative/physical contradictions (e.g. Pym",
         "  particles, quantum realm, overpowering transitivity) are catalogued but not formalised.",
         "- Full core-by-core listing and sources: `docs/analysis.txt`.",
@@ -604,8 +685,8 @@ def emit_readme(cores, dropped):
         "  canonical Fall-2023 `endgame` placement.",
         "- Entailed upper/lower bounds on every event month over `repairedFacts`.",
         "- Formalise `K21` (`kingpinSuit`) and `K22` (`blipTerm`) claim constraints.",
-        "- P0-B/P1-A: first-class `Branch`, `SameBranch`, `Alive`, `UniqueActive`, `Prune` for",
-        "  Endgame/Loki branching and dual-instance Steve/Loki existence findings.",
+        "- P1-A: existence/absence (`Alive`, `UniqueActive`, `AllowDuplicate`) for dual-instance",
+        "  Steve/Loki existence findings.",
         "- Directed `OverpowersAt a b e` relation and transitivity-violation search.",
         "",
     ]
@@ -635,6 +716,11 @@ def main():
     cores = m.enumerate_mus(m.FACTS)
     repair_facts, repair_model = maximal_repair()
     dropped = sorted({f["id"] for f in m.FACTS} - {f["id"] for f in repair_facts})
+    for core in cores:
+        for f in core:
+            subset = [g for g in core if g["id"] != f["id"]]
+            register_branch_map(m.branch_assignment(subset))
+    register_branch_map(m.branch_assignment(repair_facts))
     emit_canon(repair_facts, repair_model)
     emit_contradictions(cores)
     emit_consistency(repair_facts, repair_model)

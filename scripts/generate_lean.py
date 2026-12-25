@@ -19,8 +19,8 @@ def q(s: str) -> str:
 def fields():
     return (
         [f"t_{e}" for e in m.EVENTS]
-        + [f"b_{p}" for p in m.PERSONS]
-        + [f"d_{p}" for p in m.PERSONS]
+        + [f"b_{p}_{b}" for p in m.PERSONS for b in m.BRANCHES]
+        + [f"d_{p}_{b}" for p in m.PERSONS for b in m.BRANCHES]
         + [f"c_{c}" for c in m.CLAIM_VARS]
         + ["blip"]
         + ["branch"]
@@ -111,9 +111,11 @@ def model_term(model, branch_map=None) -> str:
     for e, (cm, _, _, _) in m.EVENTS.items():
         parts.append(f"t_{e} := {val(('event', e), cm)}")
     for p, (cb, _, _) in m.PERSONS.items():
-        parts.append(f"b_{p} := {val(('birth', p), cb)}")
+        for b in m.BRANCHES:
+            parts.append(f"b_{p}_{b} := {val(('birth', p, b), val(('birth', p), cb))}")
     for p, (cb, _, _) in m.PERSONS.items():
-        parts.append(f"d_{p} := {val(('death', p), cb + 120000)}")
+        for b in m.BRANCHES:
+            parts.append(f"d_{p}_{b} := {val(('death', p, b), val(('death', p), cb + 120000))}")
     for c in m.CLAIM_VARS:
         parts.append(f"c_{c} := {val(('claim', c), 0)}")
     parts.append(f"blip := {val(('blip',), 60)}")
@@ -151,6 +153,13 @@ def emit_events():
         "def branchCode : Branch → Int",
         *[f"  | .{b} => {i}" for i, b in enumerate(m.BRANCHES)],
         "",
+        "def branchOfCode : Int → Branch",
+        *[f"  | {i} => .{b}" for i, b in enumerate(m.BRANCHES)],
+        "  | _ => .earth616",
+        "",
+        "def Event.defaultBranch : Event → Branch",
+        *[f"  | .{e} => .{m.EVENT_BRANCH.get(e, 'earth616')}" for e in m.EVENTS],
+        "",
         "def Event.pruned : Event → Bool",
         *[f"  | .{e} => {'true' if e in m.PRUNED_EVENTS else 'false'}" for e in m.EVENTS],
         "",
@@ -172,11 +181,11 @@ def emit_events():
         "def Model.time (m : Model) : Event → Int",
         *[f"  | .{e} => m.t_{e}" for e in m.EVENTS],
         "",
-        "def Model.birth (m : Model) : Person → Int",
-        *[f"  | .{p} => m.b_{p}" for p in m.PERSONS],
+        "def Model.birth (m : Model) : Person → Branch → Int",
+        *[f"  | .{p}, .{b} => m.b_{p}_{b}" for p in m.PERSONS for b in m.BRANCHES],
         "",
-        "def Model.death (m : Model) : Person → Int",
-        *[f"  | .{p} => m.d_{p}" for p in m.PERSONS],
+        "def Model.death (m : Model) : Person → Branch → Int",
+        *[f"  | .{p}, .{b} => m.d_{p}_{b}" for p in m.PERSONS for b in m.BRANCHES],
         "",
         "def Model.claim (m : Model) : Claim → Int",
         *[f"  | .{c} => m.c_{c}" for c in m.CLAIM_VARS],
@@ -215,22 +224,22 @@ def emit_events():
         "  | .Within a b lo hi => lo ≤ m.time a - m.time b ∧ m.time a - m.time b ≤ hi",
         "  | .OffsetConst a c k => m.time a = c + k",
         "  | .Before a b => m.time a < m.time b",
-        "  | .Born p t => m.birth p = t",
+        "  | .Born p t => m.birth p .earth616 = t",
         "  | .Blip k => m.blip = k",
-        "  | .Same a b => m.birth a = m.birth b",
-        "  | .Age p e n blipped => let d := m.time e - m.birth p - (if blipped then m.blip else 0); 12 * n ≤ d ∧ d ≤ 12 * n + 11",
+        "  | .Same a b => m.birth a .earth616 = m.birth b .earth616",
+        "  | .Age p e n blipped => let bb := Event.defaultBranch e; let d := m.time e - m.birth p bb - (if blipped then m.blip else 0); 12 * n ≤ d ∧ d ≤ 12 * n + 11",
         "  | .SplitAt parent child e => parent ≠ child ∧ m.branch e = branchCode parent",
         "  | .OnBranch e b => m.branch e = branchCode b",
         "  | .SameBranch a b => m.branch a = m.branch b",
         "  | .Pruned e => decide (Event.pruned e = true)",
-        "  | .Dies p e => m.death p = m.time e",
-        "  | .Alive p e => m.birth p ≤ m.time e ∧ m.time e < m.death p",
+        "  | .Dies p e => m.death p (Event.defaultBranch e) = m.time e",
+        "  | .Alive p e => m.birth p (Event.defaultBranch e) ≤ m.time e ∧ m.time e < m.death p (Event.defaultBranch e)",
         "  | .UniqueActive p anchor other =>",
         "      m.branch anchor = m.branch other ∧",
-        "      m.birth p ≤ m.time anchor ∧ m.time anchor < m.death p ∧",
-        "      m.birth p ≤ m.time other ∧ m.time other < m.death p",
+        "      m.birth p (Event.defaultBranch anchor) ≤ m.time anchor ∧ m.time anchor < m.death p (Event.defaultBranch anchor) ∧",
+        "      m.birth p (Event.defaultBranch other) ≤ m.time other ∧ m.time other < m.death p (Event.defaultBranch other)",
         "  | .AllowDuplicate _ _ => True",
-        "  | .Frozen p e => m.birth p ≤ m.time e ∧ m.time e < m.death p",
+        "  | .Frozen p e => m.birth p (Event.defaultBranch e) ≤ m.time e ∧ m.time e < m.death p (Event.defaultBranch e)",
         "  | .Causes a b => m.time a < m.time b",
         "",
         "def Consistent (fs : List Fact) : Prop :=",
@@ -320,7 +329,7 @@ def emit_contradictions(cores):
             "  rintro ⟨m, hblip, h⟩",
             "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
             "  simp at hblip",
-            "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim" + branch_simp_extra(core) + ", List.mem_cons] at h",
+            "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch" + branch_simp_extra(core) + ", List.mem_cons] at h",
             "  omega",
             "",
         ]
@@ -331,7 +340,7 @@ def emit_contradictions(cores):
             lines += [
                 f"theorem minimal_{idx:03d}_{j:02d} : Consistent {list_term(subset)} := by",
                 "  refine ⟨" + model_term(model, m.branch_assignment(subset)) + ", rfl, ?_⟩",
-                "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim"
+                "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch"
                 + branch_simp_extra(subset, register_branch_map(m.branch_assignment(subset)))
                 + ", List.mem_cons]",
                 "",
@@ -348,7 +357,7 @@ def emit_consistency(repair_facts, repair_model):
         "",
         "theorem repaired_consistent : Consistent repairedFacts := by",
         "  refine ⟨canonicalModel, rfl, ?_⟩",
-        "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim"
+        "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch"
         + branch_simp_extra(repair_facts, register_branch_map(m.branch_assignment(repair_facts)))
         + ", repairedFacts, canonicalModel, List.mem_cons]",
         "",
@@ -356,7 +365,7 @@ def emit_consistency(repair_facts, repair_model):
         "  rintro ⟨m, hblip, h⟩",
         "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
         "  simp at hblip",
-        "  simp [allFacts, facts, background, Fact.holds, Model.time, Model.birth, Model.death, Model.claim, List.mem_cons] at h",
+        "  simp [allFacts, facts, background, Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch, List.mem_cons] at h",
         "  omega",
         "",
         "end Mcu",
@@ -407,28 +416,28 @@ def emit_invariants(repair_facts, dropped):
         "  simp [Fact.holds, Model.time, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
         "",
-        "theorem peter_birth_month : repairInvariant (fun m => m.birth .peter = month 2001 8) := by",
+        "theorem peter_birth_month : repairInvariant (fun m => m.birth .peter .earth616 = month 2001 8) := by",
         "  intro m hblip h",
-        "  simp [Fact.holds, Model.birth, month, repairedFacts, List.mem_cons] at h ⊢",
+        "  simp [Fact.holds, Model.birth, Event.defaultBranch, month, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
         "",
         "theorem peter_biological_age_noWayHome_is_18 :",
-        "    repairInvariant (fun m => 12 * 18 ≤ m.time .noWayHome - m.birth .peter - m.blip ∧",
-        "                              m.time .noWayHome - m.birth .peter - m.blip ≤ 12 * 18 + 11) := by",
+        "    repairInvariant (fun m => 12 * 18 ≤ m.time .noWayHome - m.birth .peter .earth616 - m.blip ∧",
+        "                              m.time .noWayHome - m.birth .peter .earth616 - m.blip ≤ 12 * 18 + 11) := by",
         "  intro m hblip h",
-        "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
+        "  simp [Fact.holds, Model.time, Model.birth, Event.defaultBranch, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
         "",
         "theorem repaired_entails_not_age16_ffh :",
         "    repairInvariant (fun m => ¬ (Fact.Age .peter .farFromHome 16 true).holds m) := by",
         "  intro m hblip h",
-        "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
+        "  simp [Fact.holds, Model.time, Model.birth, Event.defaultBranch, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
         "",
         "theorem repaired_entails_not_age17_nwh :",
         "    repairInvariant (fun m => ¬ (Fact.Age .peter .noWayHome 17 true).holds m) := by",
         "  intro m hblip h",
-        "  simp [Fact.holds, Model.time, Model.birth, repairedFacts, List.mem_cons] at h ⊢",
+        "  simp [Fact.holds, Model.time, Model.birth, Event.defaultBranch, repairedFacts, List.mem_cons] at h ⊢",
         "  omega",
         "",
         "theorem repaired_entails_ironMan2_at_least_6_months_after_ironMan :",
@@ -442,7 +451,7 @@ def emit_invariants(repair_facts, dropped):
         "      (fun m => m.time .secretInvasion ≤ month 2025 12 ∧",
         "                ¬ (Fact.Year .secretInvasion 2026).holds m) := by",
         "  intro m hblip h",
-        "  simp [Fact.holds, Model.time, month, List.mem_cons] at h ⊢",
+        "  simp [Fact.holds, Model.time, Event.defaultBranch, month, List.mem_cons] at h ⊢",
         "  omega",
         "",
         "theorem post_braveNewWorld_before_august_2026 :",
@@ -450,7 +459,7 @@ def emit_invariants(repair_facts, dropped):
         "      (fun m => m.time .braveNewWorld ≤ month 2026 7 ∧",
         "                ¬ (Fact.Range .braveNewWorld (month 2026 11) (month 2027 4)).holds m) := by",
         "  intro m hblip h",
-        "  simp [Fact.holds, Model.time, month, List.mem_cons] at h ⊢",
+        "  simp [Fact.holds, Model.time, Event.defaultBranch, month, List.mem_cons] at h ⊢",
         "  omega",
         "",
         "theorem repairedFacts_are_earth616_only :",
@@ -472,7 +481,7 @@ def emit_invariants(repair_facts, dropped):
             "  rintro ⟨m, hblip, h⟩",
             "  rcases m with ⟨" + ", ".join(fields()) + "⟩",
             "  simp at hblip",
-            "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim"
+            "  simp [Fact.holds, Model.time, Model.birth, Model.death, Model.claim, Event.defaultBranch"
             + branch_simp_extra(repair_facts + [f])
             + ", repairedFacts, List.mem_cons] at h",
             "  omega",
@@ -659,11 +668,12 @@ def emit_readme(cores, dropped):
         "- Dates are integer months: `month(y, m) = 12*y + m`, `m ∈ 1..12`.",
         f"- `Mcu.Events`: {len(m.EVENTS)} `Event`s (each tagged with a `Universe`), {len(m.PERSONS)} `Person`s,",
         f"  {len(m.CLAIM_VARS)} `Claim` variables, and a {len(fields())}-field `Model`.",
-        "- `Fact` has 16 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,",
-        "  `Before`, `Born`, `Blip`, `Same`, `Age` plus branch-identity `SplitAt`, `OnBranch`,",
-        "  `SameBranch`, `Pruned`. `Within a b lo hi` expresses a fuzzy/tolerant offset;",
+        "- `Fact` has 22 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,",
+        "  `Before`, `Born`, `Blip`, `Same`, `Age`, branch-identity `SplitAt`, `OnBranch`,",
+        "  `SameBranch`, `Pruned`, and existence/causal `Dies`, `Alive`, `UniqueActive`, `AllowDuplicate`,",
+        "  `Frozen`, `Causes`. `Within a b lo hi` expresses a fuzzy/tolerant offset;",
         "  `Age p e n blipped` means the biological age is `n`",
-        "  (12*n ≤ time e - birth p - (blipped ? blip : 0) ≤ 12*n + 11).",
+        "  (12*n ≤ time e - birth p (Event.defaultBranch e) - (blipped ? blip : 0) ≤ 12*n + 11).",
         "- `Branch` (`earth616`, `steveBranch`, `loki2012Branch`, `tvA`, `void`) is encoded as an integer",
         "  code in `Model.branch : Event → Int`; `Event.pruned` marks TVA-pruned events.",
         "- `Consistent fs := ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m`.",

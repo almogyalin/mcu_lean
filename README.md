@@ -19,12 +19,13 @@ every Lean module, `README.md`, and `docs/analysis.txt`.
 
 - Dates are integer months: `month(y, m) = 12*y + m`, `m ∈ 1..12`.
 - `Mcu.Events`: 88 `Event`s (each tagged with a `Universe`), 12 `Person`s,
-  4 `Claim` variables, and a 118-field `Model`.
-- `Fact` has 16 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,
-  `Before`, `Born`, `Blip`, `Same`, `Age` plus branch-identity `SplitAt`, `OnBranch`,
-  `SameBranch`, `Pruned`. `Within a b lo hi` expresses a fuzzy/tolerant offset;
+  4 `Claim` variables, and a 214-field `Model`.
+- `Fact` has 22 constructors: `At`, `Year`, `Range`, `Claim`, `Offset`, `Within`, `OffsetConst`,
+  `Before`, `Born`, `Blip`, `Same`, `Age`, branch-identity `SplitAt`, `OnBranch`,
+  `SameBranch`, `Pruned`, and existence/causal `Dies`, `Alive`, `UniqueActive`, `AllowDuplicate`,
+  `Frozen`, `Causes`. `Within a b lo hi` expresses a fuzzy/tolerant offset;
   `Age p e n blipped` means the biological age is `n`
-  (12*n ≤ time e - birth p - (blipped ? blip : 0) ≤ 12*n + 11).
+  (12*n ≤ time e - birth p (Event.defaultBranch e) - (blipped ? blip : 0) ≤ 12*n + 11).
 - `Branch` (`earth616`, `steveBranch`, `loki2012Branch`, `tvA`, `void`) is encoded as an integer
   code in `Model.branch : Event → Int`; `Event.pruned` marks TVA-pruned events.
 - `Consistent fs := ∃ m : Model, m.blip = 60 ∧ ∀ f ∈ fs, f.holds m`.

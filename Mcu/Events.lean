@@ -214,6 +214,104 @@ def branchCode : Branch → Int
   | .tvA => 3
   | .void => 4
 
+def branchOfCode : Int → Branch
+  | 0 => .earth616
+  | 1 => .steveBranch
+  | 2 => .loki2012Branch
+  | 3 => .tvA
+  | 4 => .void
+  | _ => .earth616
+
+def Event.defaultBranch : Event → Branch
+  | .eyesOfWakanda1 => .earth616
+  | .eyesOfWakanda2 => .earth616
+  | .eyesOfWakanda3 => .earth616
+  | .eyesOfWakanda4 => .earth616
+  | .firstAvenger => .earth616
+  | .buckyFall => .earth616
+  | .agentCarter => .earth616
+  | .howardMariaDeath => .earth616
+  | .captainMarvel => .earth616
+  | .ironMan => .earth616
+  | .ironMan2 => .earth616
+  | .incredibleHulk => .earth616
+  | .thor => .earth616
+  | .funnyThing => .earth616
+  | .consultant => .earth616
+  | .avengers => .earth616
+  | .item47 => .earth616
+  | .darkWorld => .earth616
+  | .ironMan3 => .earth616
+  | .allHailTheKing => .earth616
+  | .winterSoldier => .earth616
+  | .gotg => .earth616
+  | .gotg2 => .earth616
+  | .daredevilS1 => .earth616
+  | .jessicaJonesS1 => .earth616
+  | .ageOfUltron => .earth616
+  | .antMan => .earth616
+  | .daredevilS2 => .earth616
+  | .daredevilS3 => .earth616
+  | .lukeCageS1 => .earth616
+  | .ironFistS1 => .earth616
+  | .defenders => .earth616
+  | .civilWar => .earth616
+  | .blackWidow => .earth616
+  | .blackPanther => .earth616
+  | .homecoming => .earth616
+  | .punisherS1 => .earth616
+  | .doctorStrange => .earth616
+  | .ragnarok => .earth616
+  | .antManWasp => .earth616
+  | .infinityWar => .earth616
+  | .snap => .earth616
+  | .endgame => .earth616
+  | .unSnap => .earth616
+  | .wandaVision => .earth616
+  | .shangChi => .earth616
+  | .fatws => .earth616
+  | .farFromHome => .earth616
+  | .eternals => .earth616
+  | .noWayHome => .earth616
+  | .multiverseOfMadness => .earth616
+  | .hawkeye => .earth616
+  | .moonKnight => .earth616
+  | .wakandaForever => .earth616
+  | .echo => .earth616
+  | .sheHulk => .earth616
+  | .msMarvel => .earth616
+  | .loveAndThunder => .earth616
+  | .ironheart => .earth616
+  | .holidaySpecial => .earth616
+  | .quantumania => .earth616
+  | .gotg3 => .earth616
+  | .secretInvasion => .earth616
+  | .agathaAllAlong => .earth616
+  | .theMarvels => .earth616
+  | .wonderMan => .earth616
+  | .bornAgainS1Prologue => .earth616
+  | .bornAgainS1 => .earth616
+  | .braveNewWorld => .earth616
+  | .sternsCapture => .earth616
+  | .bornAgainS2 => .earth616
+  | .punisherOneLastKill => .earth616
+  | .thunderbolts => .earth616
+  | .visionQuest => .earth616
+  | .brandNewDay => .earth616
+  | .doomsday => .earth616
+  | .lokiS1 => .tvA
+  | .lokiS2 => .tvA
+  | .whatIfS1 => .earth616
+  | .deadpoolWolverine => .earth616
+  | .fantasticFourFirstSteps => .earth616
+  | .yourFriendlyNeighborhoodSpiderMan => .earth616
+  | .marvelZombies => .earth616
+  | .werewolfByNight => .earth616
+  | .steveStays1948 => .steveBranch
+  | .oldSteveBench => .earth616
+  | .loki2012Escape => .loki2012Branch
+  | .loki2012BranchPruned => .loki2012Branch
+
 def Event.pruned : Event → Bool
   | .eyesOfWakanda1 => false
   | .eyesOfWakanda2 => false
@@ -505,30 +603,126 @@ structure Model where
   t_oldSteveBench : Int
   t_loki2012Escape : Int
   t_loki2012BranchPruned : Int
-  b_tony : Int
-  b_peter : Int
-  b_wanda : Int
-  b_monica : Int
-  b_aaronDavis : Int
-  b_thor1500 : Int
-  b_thor595 : Int
-  b_billyKaplan : Int
-  b_billyHex : Int
-  b_steve : Int
-  b_loki : Int
-  b_gamora : Int
-  d_tony : Int
-  d_peter : Int
-  d_wanda : Int
-  d_monica : Int
-  d_aaronDavis : Int
-  d_thor1500 : Int
-  d_thor595 : Int
-  d_billyKaplan : Int
-  d_billyHex : Int
-  d_steve : Int
-  d_loki : Int
-  d_gamora : Int
+  b_tony_earth616 : Int
+  b_tony_steveBranch : Int
+  b_tony_loki2012Branch : Int
+  b_tony_tvA : Int
+  b_tony_void : Int
+  b_peter_earth616 : Int
+  b_peter_steveBranch : Int
+  b_peter_loki2012Branch : Int
+  b_peter_tvA : Int
+  b_peter_void : Int
+  b_wanda_earth616 : Int
+  b_wanda_steveBranch : Int
+  b_wanda_loki2012Branch : Int
+  b_wanda_tvA : Int
+  b_wanda_void : Int
+  b_monica_earth616 : Int
+  b_monica_steveBranch : Int
+  b_monica_loki2012Branch : Int
+  b_monica_tvA : Int
+  b_monica_void : Int
+  b_aaronDavis_earth616 : Int
+  b_aaronDavis_steveBranch : Int
+  b_aaronDavis_loki2012Branch : Int
+  b_aaronDavis_tvA : Int
+  b_aaronDavis_void : Int
+  b_thor1500_earth616 : Int
+  b_thor1500_steveBranch : Int
+  b_thor1500_loki2012Branch : Int
+  b_thor1500_tvA : Int
+  b_thor1500_void : Int
+  b_thor595_earth616 : Int
+  b_thor595_steveBranch : Int
+  b_thor595_loki2012Branch : Int
+  b_thor595_tvA : Int
+  b_thor595_void : Int
+  b_billyKaplan_earth616 : Int
+  b_billyKaplan_steveBranch : Int
+  b_billyKaplan_loki2012Branch : Int
+  b_billyKaplan_tvA : Int
+  b_billyKaplan_void : Int
+  b_billyHex_earth616 : Int
+  b_billyHex_steveBranch : Int
+  b_billyHex_loki2012Branch : Int
+  b_billyHex_tvA : Int
+  b_billyHex_void : Int
+  b_steve_earth616 : Int
+  b_steve_steveBranch : Int
+  b_steve_loki2012Branch : Int
+  b_steve_tvA : Int
+  b_steve_void : Int
+  b_loki_earth616 : Int
+  b_loki_steveBranch : Int
+  b_loki_loki2012Branch : Int
+  b_loki_tvA : Int
+  b_loki_void : Int
+  b_gamora_earth616 : Int
+  b_gamora_steveBranch : Int
+  b_gamora_loki2012Branch : Int
+  b_gamora_tvA : Int
+  b_gamora_void : Int
+  d_tony_earth616 : Int
+  d_tony_steveBranch : Int
+  d_tony_loki2012Branch : Int
+  d_tony_tvA : Int
+  d_tony_void : Int
+  d_peter_earth616 : Int
+  d_peter_steveBranch : Int
+  d_peter_loki2012Branch : Int
+  d_peter_tvA : Int
+  d_peter_void : Int
+  d_wanda_earth616 : Int
+  d_wanda_steveBranch : Int
+  d_wanda_loki2012Branch : Int
+  d_wanda_tvA : Int
+  d_wanda_void : Int
+  d_monica_earth616 : Int
+  d_monica_steveBranch : Int
+  d_monica_loki2012Branch : Int
+  d_monica_tvA : Int
+  d_monica_void : Int
+  d_aaronDavis_earth616 : Int
+  d_aaronDavis_steveBranch : Int
+  d_aaronDavis_loki2012Branch : Int
+  d_aaronDavis_tvA : Int
+  d_aaronDavis_void : Int
+  d_thor1500_earth616 : Int
+  d_thor1500_steveBranch : Int
+  d_thor1500_loki2012Branch : Int
+  d_thor1500_tvA : Int
+  d_thor1500_void : Int
+  d_thor595_earth616 : Int
+  d_thor595_steveBranch : Int
+  d_thor595_loki2012Branch : Int
+  d_thor595_tvA : Int
+  d_thor595_void : Int
+  d_billyKaplan_earth616 : Int
+  d_billyKaplan_steveBranch : Int
+  d_billyKaplan_loki2012Branch : Int
+  d_billyKaplan_tvA : Int
+  d_billyKaplan_void : Int
+  d_billyHex_earth616 : Int
+  d_billyHex_steveBranch : Int
+  d_billyHex_loki2012Branch : Int
+  d_billyHex_tvA : Int
+  d_billyHex_void : Int
+  d_steve_earth616 : Int
+  d_steve_steveBranch : Int
+  d_steve_loki2012Branch : Int
+  d_steve_tvA : Int
+  d_steve_void : Int
+  d_loki_earth616 : Int
+  d_loki_steveBranch : Int
+  d_loki_loki2012Branch : Int
+  d_loki_tvA : Int
+  d_loki_void : Int
+  d_gamora_earth616 : Int
+  d_gamora_steveBranch : Int
+  d_gamora_loki2012Branch : Int
+  d_gamora_tvA : Int
+  d_gamora_void : Int
   c_antonDefection : Int
   c_decathlon : Int
   c_kingpinSuit : Int
@@ -626,33 +820,129 @@ def Model.time (m : Model) : Event → Int
   | .loki2012Escape => m.t_loki2012Escape
   | .loki2012BranchPruned => m.t_loki2012BranchPruned
 
-def Model.birth (m : Model) : Person → Int
-  | .tony => m.b_tony
-  | .peter => m.b_peter
-  | .wanda => m.b_wanda
-  | .monica => m.b_monica
-  | .aaronDavis => m.b_aaronDavis
-  | .thor1500 => m.b_thor1500
-  | .thor595 => m.b_thor595
-  | .billyKaplan => m.b_billyKaplan
-  | .billyHex => m.b_billyHex
-  | .steve => m.b_steve
-  | .loki => m.b_loki
-  | .gamora => m.b_gamora
+def Model.birth (m : Model) : Person → Branch → Int
+  | .tony, .earth616 => m.b_tony_earth616
+  | .tony, .steveBranch => m.b_tony_steveBranch
+  | .tony, .loki2012Branch => m.b_tony_loki2012Branch
+  | .tony, .tvA => m.b_tony_tvA
+  | .tony, .void => m.b_tony_void
+  | .peter, .earth616 => m.b_peter_earth616
+  | .peter, .steveBranch => m.b_peter_steveBranch
+  | .peter, .loki2012Branch => m.b_peter_loki2012Branch
+  | .peter, .tvA => m.b_peter_tvA
+  | .peter, .void => m.b_peter_void
+  | .wanda, .earth616 => m.b_wanda_earth616
+  | .wanda, .steveBranch => m.b_wanda_steveBranch
+  | .wanda, .loki2012Branch => m.b_wanda_loki2012Branch
+  | .wanda, .tvA => m.b_wanda_tvA
+  | .wanda, .void => m.b_wanda_void
+  | .monica, .earth616 => m.b_monica_earth616
+  | .monica, .steveBranch => m.b_monica_steveBranch
+  | .monica, .loki2012Branch => m.b_monica_loki2012Branch
+  | .monica, .tvA => m.b_monica_tvA
+  | .monica, .void => m.b_monica_void
+  | .aaronDavis, .earth616 => m.b_aaronDavis_earth616
+  | .aaronDavis, .steveBranch => m.b_aaronDavis_steveBranch
+  | .aaronDavis, .loki2012Branch => m.b_aaronDavis_loki2012Branch
+  | .aaronDavis, .tvA => m.b_aaronDavis_tvA
+  | .aaronDavis, .void => m.b_aaronDavis_void
+  | .thor1500, .earth616 => m.b_thor1500_earth616
+  | .thor1500, .steveBranch => m.b_thor1500_steveBranch
+  | .thor1500, .loki2012Branch => m.b_thor1500_loki2012Branch
+  | .thor1500, .tvA => m.b_thor1500_tvA
+  | .thor1500, .void => m.b_thor1500_void
+  | .thor595, .earth616 => m.b_thor595_earth616
+  | .thor595, .steveBranch => m.b_thor595_steveBranch
+  | .thor595, .loki2012Branch => m.b_thor595_loki2012Branch
+  | .thor595, .tvA => m.b_thor595_tvA
+  | .thor595, .void => m.b_thor595_void
+  | .billyKaplan, .earth616 => m.b_billyKaplan_earth616
+  | .billyKaplan, .steveBranch => m.b_billyKaplan_steveBranch
+  | .billyKaplan, .loki2012Branch => m.b_billyKaplan_loki2012Branch
+  | .billyKaplan, .tvA => m.b_billyKaplan_tvA
+  | .billyKaplan, .void => m.b_billyKaplan_void
+  | .billyHex, .earth616 => m.b_billyHex_earth616
+  | .billyHex, .steveBranch => m.b_billyHex_steveBranch
+  | .billyHex, .loki2012Branch => m.b_billyHex_loki2012Branch
+  | .billyHex, .tvA => m.b_billyHex_tvA
+  | .billyHex, .void => m.b_billyHex_void
+  | .steve, .earth616 => m.b_steve_earth616
+  | .steve, .steveBranch => m.b_steve_steveBranch
+  | .steve, .loki2012Branch => m.b_steve_loki2012Branch
+  | .steve, .tvA => m.b_steve_tvA
+  | .steve, .void => m.b_steve_void
+  | .loki, .earth616 => m.b_loki_earth616
+  | .loki, .steveBranch => m.b_loki_steveBranch
+  | .loki, .loki2012Branch => m.b_loki_loki2012Branch
+  | .loki, .tvA => m.b_loki_tvA
+  | .loki, .void => m.b_loki_void
+  | .gamora, .earth616 => m.b_gamora_earth616
+  | .gamora, .steveBranch => m.b_gamora_steveBranch
+  | .gamora, .loki2012Branch => m.b_gamora_loki2012Branch
+  | .gamora, .tvA => m.b_gamora_tvA
+  | .gamora, .void => m.b_gamora_void
 
-def Model.death (m : Model) : Person → Int
-  | .tony => m.d_tony
-  | .peter => m.d_peter
-  | .wanda => m.d_wanda
-  | .monica => m.d_monica
-  | .aaronDavis => m.d_aaronDavis
-  | .thor1500 => m.d_thor1500
-  | .thor595 => m.d_thor595
-  | .billyKaplan => m.d_billyKaplan
-  | .billyHex => m.d_billyHex
-  | .steve => m.d_steve
-  | .loki => m.d_loki
-  | .gamora => m.d_gamora
+def Model.death (m : Model) : Person → Branch → Int
+  | .tony, .earth616 => m.d_tony_earth616
+  | .tony, .steveBranch => m.d_tony_steveBranch
+  | .tony, .loki2012Branch => m.d_tony_loki2012Branch
+  | .tony, .tvA => m.d_tony_tvA
+  | .tony, .void => m.d_tony_void
+  | .peter, .earth616 => m.d_peter_earth616
+  | .peter, .steveBranch => m.d_peter_steveBranch
+  | .peter, .loki2012Branch => m.d_peter_loki2012Branch
+  | .peter, .tvA => m.d_peter_tvA
+  | .peter, .void => m.d_peter_void
+  | .wanda, .earth616 => m.d_wanda_earth616
+  | .wanda, .steveBranch => m.d_wanda_steveBranch
+  | .wanda, .loki2012Branch => m.d_wanda_loki2012Branch
+  | .wanda, .tvA => m.d_wanda_tvA
+  | .wanda, .void => m.d_wanda_void
+  | .monica, .earth616 => m.d_monica_earth616
+  | .monica, .steveBranch => m.d_monica_steveBranch
+  | .monica, .loki2012Branch => m.d_monica_loki2012Branch
+  | .monica, .tvA => m.d_monica_tvA
+  | .monica, .void => m.d_monica_void
+  | .aaronDavis, .earth616 => m.d_aaronDavis_earth616
+  | .aaronDavis, .steveBranch => m.d_aaronDavis_steveBranch
+  | .aaronDavis, .loki2012Branch => m.d_aaronDavis_loki2012Branch
+  | .aaronDavis, .tvA => m.d_aaronDavis_tvA
+  | .aaronDavis, .void => m.d_aaronDavis_void
+  | .thor1500, .earth616 => m.d_thor1500_earth616
+  | .thor1500, .steveBranch => m.d_thor1500_steveBranch
+  | .thor1500, .loki2012Branch => m.d_thor1500_loki2012Branch
+  | .thor1500, .tvA => m.d_thor1500_tvA
+  | .thor1500, .void => m.d_thor1500_void
+  | .thor595, .earth616 => m.d_thor595_earth616
+  | .thor595, .steveBranch => m.d_thor595_steveBranch
+  | .thor595, .loki2012Branch => m.d_thor595_loki2012Branch
+  | .thor595, .tvA => m.d_thor595_tvA
+  | .thor595, .void => m.d_thor595_void
+  | .billyKaplan, .earth616 => m.d_billyKaplan_earth616
+  | .billyKaplan, .steveBranch => m.d_billyKaplan_steveBranch
+  | .billyKaplan, .loki2012Branch => m.d_billyKaplan_loki2012Branch
+  | .billyKaplan, .tvA => m.d_billyKaplan_tvA
+  | .billyKaplan, .void => m.d_billyKaplan_void
+  | .billyHex, .earth616 => m.d_billyHex_earth616
+  | .billyHex, .steveBranch => m.d_billyHex_steveBranch
+  | .billyHex, .loki2012Branch => m.d_billyHex_loki2012Branch
+  | .billyHex, .tvA => m.d_billyHex_tvA
+  | .billyHex, .void => m.d_billyHex_void
+  | .steve, .earth616 => m.d_steve_earth616
+  | .steve, .steveBranch => m.d_steve_steveBranch
+  | .steve, .loki2012Branch => m.d_steve_loki2012Branch
+  | .steve, .tvA => m.d_steve_tvA
+  | .steve, .void => m.d_steve_void
+  | .loki, .earth616 => m.d_loki_earth616
+  | .loki, .steveBranch => m.d_loki_steveBranch
+  | .loki, .loki2012Branch => m.d_loki_loki2012Branch
+  | .loki, .tvA => m.d_loki_tvA
+  | .loki, .void => m.d_loki_void
+  | .gamora, .earth616 => m.d_gamora_earth616
+  | .gamora, .steveBranch => m.d_gamora_steveBranch
+  | .gamora, .loki2012Branch => m.d_gamora_loki2012Branch
+  | .gamora, .tvA => m.d_gamora_tvA
+  | .gamora, .void => m.d_gamora_void
 
 def Model.claim (m : Model) : Claim → Int
   | .antonDefection => m.c_antonDefection
@@ -694,22 +984,22 @@ def Fact.holds (m : Model) : Fact → Prop
   | .Within a b lo hi => lo ≤ m.time a - m.time b ∧ m.time a - m.time b ≤ hi
   | .OffsetConst a c k => m.time a = c + k
   | .Before a b => m.time a < m.time b
-  | .Born p t => m.birth p = t
+  | .Born p t => m.birth p .earth616 = t
   | .Blip k => m.blip = k
-  | .Same a b => m.birth a = m.birth b
-  | .Age p e n blipped => let d := m.time e - m.birth p - (if blipped then m.blip else 0); 12 * n ≤ d ∧ d ≤ 12 * n + 11
+  | .Same a b => m.birth a .earth616 = m.birth b .earth616
+  | .Age p e n blipped => let bb := Event.defaultBranch e; let d := m.time e - m.birth p bb - (if blipped then m.blip else 0); 12 * n ≤ d ∧ d ≤ 12 * n + 11
   | .SplitAt parent child e => parent ≠ child ∧ m.branch e = branchCode parent
   | .OnBranch e b => m.branch e = branchCode b
   | .SameBranch a b => m.branch a = m.branch b
   | .Pruned e => decide (Event.pruned e = true)
-  | .Dies p e => m.death p = m.time e
-  | .Alive p e => m.birth p ≤ m.time e ∧ m.time e < m.death p
+  | .Dies p e => m.death p (Event.defaultBranch e) = m.time e
+  | .Alive p e => m.birth p (Event.defaultBranch e) ≤ m.time e ∧ m.time e < m.death p (Event.defaultBranch e)
   | .UniqueActive p anchor other =>
       m.branch anchor = m.branch other ∧
-      m.birth p ≤ m.time anchor ∧ m.time anchor < m.death p ∧
-      m.birth p ≤ m.time other ∧ m.time other < m.death p
+      m.birth p (Event.defaultBranch anchor) ≤ m.time anchor ∧ m.time anchor < m.death p (Event.defaultBranch anchor) ∧
+      m.birth p (Event.defaultBranch other) ≤ m.time other ∧ m.time other < m.death p (Event.defaultBranch other)
   | .AllowDuplicate _ _ => True
-  | .Frozen p e => m.birth p ≤ m.time e ∧ m.time e < m.death p
+  | .Frozen p e => m.birth p (Event.defaultBranch e) ≤ m.time e ∧ m.time e < m.death p (Event.defaultBranch e)
   | .Causes a b => m.time a < m.time b
 
 def Consistent (fs : List Fact) : Prop :=

@@ -482,8 +482,8 @@ def branch_assignment(facts) -> dict:
 def variables():
     return (
         [("event", e) for e in EVENTS]
-        + [("birth", p) for p in PERSONS]
-        + [("death", p) for p in PERSONS]
+        + [("birth", p, b) for p in PERSONS for b in BRANCHES]
+        + [("death", p, b) for p in PERSONS for b in BRANCHES]
         + [("claim", c) for c in CLAIM_VARS]
         + [("blip",)]
     )
@@ -526,36 +526,40 @@ def translate_fact(f, soft=False):
         return [(ev(a), ev(b), -1)]
     if kind == "Born":
         p, t = args
-        return [(("birth", p), ("origin",), t), (("origin",), ("birth", p), -t)]
+        return [(("birth", p, "earth616"), ("origin",), t), (("origin",), ("birth", p, "earth616"), -t)]
     if kind == "Blip":
         (k,) = args
         return [(("blip",), ("origin",), k), (("origin",), ("blip",), -k)]
     if kind == "Same":
         a, b = args
-        return [(("birth", a), ("birth", b), 0), (("birth", b), ("birth", a), 0)]
+        return [(("birth", a, "earth616"), ("birth", b, "earth616"), 0),
+                (("birth", b, "earth616"), ("birth", a, "earth616"), 0)]
     if kind == "Age":
         return []
     if kind == "Dies":
         p, e = args
-        return [(("death", p), ev(e), 0), (ev(e), ("death", p), 0)]
+        b = EVENT_BRANCH.get(e, "earth616")
+        return [(("death", p, b), ev(e), 0), (ev(e), ("death", p, b), 0)]
     if kind == "Alive":
         p, e = args
-        # born <= event and event < death (alive at event)
-        return [(("birth", p), ev(e), 0), (ev(e), ("death", p), -1)]
+        b = EVENT_BRANCH.get(e, "earth616")
+        return [(("birth", p, b), ev(e), 0), (ev(e), ("death", p, b), -1)]
     if kind == "Frozen":
         p, e = args
-        # frozen counts as alive
-        return [(("birth", p), ev(e), 0), (ev(e), ("death", p), -1)]
+        b = EVENT_BRANCH.get(e, "earth616")
+        return [(("birth", p, b), ev(e), 0), (ev(e), ("death", p, b), -1)]
     if kind == "Causes":
         a, b = args
         return [(ev(a), ev(b), -1)]
     if kind == "UniqueActive":
         p, anchor, other = args
+        ba = EVENT_BRANCH.get(anchor, "earth616")
+        bb = EVENT_BRANCH.get(other, "earth616")
         return [
-            (("birth", p), ev(anchor), 0),
-            (ev(anchor), ("death", p), -1),
-            (("birth", p), ev(other), 0),
-            (ev(other), ("death", p), -1),
+            (("birth", p, ba), ev(anchor), 0),
+            (ev(anchor), ("death", p, ba), -1),
+            (("birth", p, bb), ev(other), 0),
+            (ev(other), ("death", p, bb), -1),
         ]
     if kind in ("SplitAt", "OnBranch", "SameBranch", "Pruned", "AllowDuplicate"):
         return []
@@ -575,7 +579,8 @@ def age_intervals(facts):
         if f["kind"] != "Age":
             continue
         p, e, n, blipped = f["args"]
-        out.append((f["id"], ("event", e), ("birth", p), 12 * n, 12 * n + 11, bool(blipped)))
+        b = EVENT_BRANCH.get(e, "earth616")
+        out.append((f["id"], ("event", e), ("birth", p, b), 12 * n, 12 * n + 11, bool(blipped)))
     return out
 
 
@@ -622,10 +627,10 @@ def solve(facts, soft=False):
     cons.append((("blip",), ("origin",), blip_val))
     cons.append((("origin",), ("blip",), -blip_val))
     cons.extend(age_interval_cons(all_facts, blip_val))
-    # Death defaults: if no Dies fact for a person, keep death unconstrained (very large).
-    # Add born <= death as sanity when both appear.
+    # Death defaults: keep birth <= death per branch.
     for p in PERSONS:
-        cons.append((("birth", p), ("death", p), 0))
+        for b in BRANCHES:
+            cons.append((("birth", p, b), ("death", p, b), 0))
     ok, model = _bellman_ford(cons)
     if ok and check_model(all_facts, model, soft):
         return True, model
